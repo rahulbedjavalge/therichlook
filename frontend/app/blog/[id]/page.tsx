@@ -133,7 +133,7 @@ export default function BlogPostPage() {
           dangerouslySetInnerHTML={{
             __html: post.content.replace(
               /<(h2|p|ul|li)>/g,
-              (match, tag) => {
+              (match: string, tag: string) => {
                 const tagMap: Record<string, string> = {
                   h2: '<h2 class="text-3xl font-bold mt-8 mb-4 text-gray-900">',
                   p: '<p class="text-lg text-gray-700 mb-4 leading-relaxed">',
