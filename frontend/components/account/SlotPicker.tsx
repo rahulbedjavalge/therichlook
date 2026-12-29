@@ -12,8 +12,8 @@ export interface Calendar {
 }
 
 const chip = (selected: boolean) =>
-  `rounded-lg border px-3 py-2 transition-colors ${
-    selected ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white border-gray-300 hover:border-amber-600'
+  `min-h-[44px] border px-3 py-2 transition-colors ${
+    selected ? 'border-lacquer bg-lacquer text-white' : 'border-plum/30 bg-white hover:border-lacquer'
   }`;
 
 export default function SlotPicker({ serviceSlug, calendar, day, slot, refresh = 0, onDay, onSlot }: {
@@ -46,11 +46,18 @@ export default function SlotPicker({ serviceSlug, calendar, day, slot, refresh =
     setSlots(null);
     setError('');
     getSlots(serviceSlug, day)
-      .then((loaded) => current && setSlots(loaded))
+      .then((loaded) => {
+        if (!current) return;
+        setSlots(loaded);
+        // A time carried over from before logging in may be gone by now.
+        if (slot) onSlot(loaded.find((s) => Date.parse(s.starts_at) === Date.parse(slot)) ?? null);
+      })
       .catch((err) => current && setError(errorText(err)));
     return () => {
       current = false;
     };
+    // Only a new day or service needs new times, not a new choice of time.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [serviceSlug, day, refresh]);
 
   const pickDay = (value: string) => {
@@ -70,7 +77,7 @@ export default function SlotPicker({ serviceSlug, calendar, day, slot, refresh =
           ))}
         </div>
         <label className="mt-4 flex flex-wrap items-center gap-3">
-          <span className="text-sm text-gray-600">Or another day</span>
+          <span className="text-sm text-mute">Or another day</span>
           <Input
             type="date"
             className="!w-auto"
@@ -85,9 +92,9 @@ export default function SlotPicker({ serviceSlug, calendar, day, slot, refresh =
       <Notice>{error}</Notice>
       {day && !error && (
         <div>
-          {slots === null && <p className="text-gray-600">Loading free times…</p>}
+          {slots === null && <p className="text-mute">Loading free times…</p>}
           {slots?.length === 0 && (
-            <p className="text-gray-600">
+            <p className="text-mute">
               {isOpen(day) ? 'No free times on this day. Please try another.' : 'We are closed on this day.'}
             </p>
           )}

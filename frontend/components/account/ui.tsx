@@ -1,29 +1,39 @@
 import type { ButtonHTMLAttributes, InputHTMLAttributes, ReactNode } from 'react';
+import PageShell from '@/components/site/PageShell';
+import PageTitle from '@/components/ui/PageTitle';
 
-export const inputClass =
-  'w-full px-4 py-2 border border-gray-300 rounded-lg bg-white focus:ring-2 focus:ring-amber-500 outline-none';
-
-export function Page({ title, intro, narrow, children }: {
-  title: string;
-  intro?: ReactNode;
-  narrow?: boolean;
-  children: ReactNode;
-}) {
+export function Page({ title, intro, children }: { title: string; intro?: ReactNode; children: ReactNode }) {
   return (
-    <main className="min-h-screen bg-gray-50 py-12 px-4">
-      <div className={`mx-auto ${narrow ? 'max-w-md' : 'max-w-5xl'}`}>
-        <h1 className="text-4xl font-bold mb-2">{title}</h1>
-        {intro && <p className="text-gray-600">{intro}</p>}
-        <div className="mt-8 space-y-8">{children}</div>
+    <PageShell>
+      <PageTitle title={title}>{intro}</PageTitle>
+      <div className="wrap space-y-8 py-12 sm:py-16">{children}</div>
+    </PageShell>
+  );
+}
+
+/** A short form or message beside a picture, for logging in and similar pages. */
+export function FormPage({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <PageShell>
+      <div className="grid lg:min-h-[calc(100vh-5rem)] lg:grid-cols-2">
+        <div className="mx-auto w-full max-w-lg space-y-8 px-5 py-14 sm:px-8 sm:py-20">
+          <h1 className="title-lg">{title}</h1>
+          {children}
+        </div>
+        <div
+          aria-hidden="true"
+          className="hidden bg-powder bg-cover bg-center lg:block"
+          style={{ backgroundImage: 'url(/images/studies/raven.webp)' }}
+        />
       </div>
-    </main>
+    </PageShell>
   );
 }
 
 export function Card({ title, children }: { title?: string; children: ReactNode }) {
   return (
-    <section className="bg-white rounded-lg shadow p-6">
-      {title && <h2 className="text-xl font-bold mb-4">{title}</h2>}
+    <section className="panel">
+      {title && <h2 className="title-md mb-5">{title}</h2>}
       {children}
     </section>
   );
@@ -32,48 +42,41 @@ export function Card({ title, children }: { title?: string; children: ReactNode 
 export function Field({ label, hint, children }: { label: string; hint?: string; children: ReactNode }) {
   return (
     <label className="block">
-      <span className="block text-sm font-medium text-gray-700 mb-1">{label}</span>
+      <span className="label">{label}</span>
       {children}
-      {hint && <span className="block text-sm text-gray-500 mt-1">{hint}</span>}
+      {hint && <span className="mt-2 block text-sm text-mute">{hint}</span>}
     </label>
   );
 }
 
 export function Input({ className = '', ...props }: InputHTMLAttributes<HTMLInputElement>) {
-  return <input className={`${inputClass} ${className}`} {...props} />;
+  return <input className={`field ${className}`} {...props} />;
 }
 
 const BUTTONS = {
-  primary: 'px-6 py-3 bg-amber-600 text-white font-semibold hover:bg-amber-700',
-  secondary: 'px-4 py-2 border border-gray-300 bg-white hover:bg-gray-50',
-  danger: 'px-4 py-2 border border-red-300 text-red-700 bg-white hover:bg-red-50',
+  primary: 'btn-primary',
+  secondary: 'btn-secondary !px-5',
+  danger: 'btn-secondary !px-5 !border-lacquer !text-lacquer hover:!bg-lacquer hover:!text-white',
 };
 
 export function Button({ variant = 'primary', className = '', type = 'button', ...props }:
   ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof BUTTONS }) {
-  return (
-    <button
-      type={type}
-      className={`rounded-lg transition-colors disabled:opacity-50 disabled:cursor-not-allowed ${BUTTONS[variant]} ${className}`}
-      {...props}
-    />
-  );
+  return <button type={type} className={`${BUTTONS[variant]} ${className}`} {...props} />;
 }
 
-export function Notice({ tone = 'error', children }: { tone?: 'error' | 'success' | 'info'; children: ReactNode }) {
+export function Notice({ tone = 'error', children }: { tone?: 'error' | 'success'; children: ReactNode }) {
   if (!children) return null;
-  const tones = {
-    error: 'bg-red-50 text-red-800',
-    success: 'bg-green-50 text-green-800',
-    info: 'bg-amber-50 text-amber-900',
-  };
   return (
-    <div role={tone === 'error' ? 'alert' : 'status'} className={`p-4 rounded-lg ${tones[tone]}`}>
+    <div role={tone === 'error' ? 'alert' : 'status'} className={`notice ${tone === 'error' ? 'text-lacquer-dark' : ''}`}>
       {children}
     </div>
   );
 }
 
 export function Loading() {
-  return <p role="status" className="min-h-[40vh] flex items-center justify-center text-gray-600">Loading…</p>;
+  return (
+    <PageShell>
+      <p role="status" className="flex min-h-[60vh] items-center justify-center text-mute">Loading…</p>
+    </PageShell>
+  );
 }

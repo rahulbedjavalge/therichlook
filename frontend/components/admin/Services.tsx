@@ -1,7 +1,7 @@
 'use client';
 
 import { useState } from 'react';
-import { Button, Card, Field, Input, Notice, inputClass } from '@/components/account/ui';
+import { Button, Card, Field, Input, Notice } from '@/components/account/ui';
 import { useLoad } from '@/hooks/useLoad';
 import { duration, money } from '@/lib/format';
 import { getServices, must, type Service, type Settings } from '@/lib/salon';
@@ -57,13 +57,13 @@ function ServiceForm({ service, currency, onDone }: {
         </Field>
       </div>
       <Field label="Description">
-        <textarea name="description" rows={2} className={inputClass} defaultValue={service?.description} />
+        <textarea name="description" rows={2} className="field" defaultValue={service?.description} />
       </Field>
       <Field label="Position in the list" hint="Lower numbers come first.">
         <Input name="sort" type="number" required defaultValue={service?.sort_order ?? 0} />
       </Field>
       <label className="flex items-center gap-2">
-        <input name="active" type="checkbox" defaultChecked={service?.active ?? true} />
+        <input name="active" type="checkbox" className="accent-lacquer" defaultChecked={service?.active ?? true} />
         Customers can book this
       </label>
       <div className="flex gap-2">
@@ -85,7 +85,7 @@ export default function Services({ settings }: { settings: Settings }) {
   return (
     <Card title="Services and prices">
       <Notice>{error}</Notice>
-      <ul className="divide-y divide-gray-200">
+      <ul className="divide-y divide-line">
         {data?.map((s) => (
           <li key={s.id}>
             {editing === s.id ? (
@@ -93,8 +93,8 @@ export default function Services({ settings }: { settings: Settings }) {
             ) : (
               <div className="py-4 flex flex-wrap items-center justify-between gap-4">
                 <div>
-                  <p className="font-semibold">{s.name}{!s.active && ' (hidden)'}</p>
-                  <p className="text-gray-600">{money(s.price_cents, settings.currency)} · {duration(s.duration_min)}</p>
+                  <p className="font-medium">{s.name}{!s.active && ' (hidden)'}</p>
+                  <p className="text-mute">{money(s.price_cents, settings.currency)} · {duration(s.duration_min)}</p>
                 </div>
                 <Button variant="secondary" onClick={() => setEditing(s.id)}>Edit</Button>
               </div>

@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import { STATUS_LABELS } from '@/components/account/status';
-import { Button, Card, Field, Input, Notice, inputClass } from '@/components/account/ui';
+import { Button, Card, Field, Input, Notice } from '@/components/account/ui';
 import { useLoad } from '@/hooks/useLoad';
 import { addDays, dateIn, dayIn, money, timeIn } from '@/lib/format';
 import {
@@ -51,9 +51,9 @@ export default function Appointments({ settings }: { settings: Settings }) {
       {numbers && (
         <dl className="grid grid-cols-2 md:grid-cols-4 gap-4">
           {numbers.map(([label, value]) => (
-            <div key={label} className="bg-white rounded-lg shadow p-6">
-              <dt className="text-sm text-gray-600">{label}</dt>
-              <dd className="text-3xl font-bold">{value}</dd>
+            <div key={label} className="panel">
+              <dt className="text-sm text-mute">{label}</dt>
+              <dd className="font-display text-4xl">{value}</dd>
             </div>
           ))}
         </dl>
@@ -65,23 +65,23 @@ export default function Appointments({ settings }: { settings: Settings }) {
             <Input type="date" value={from} onChange={(e) => e.target.value && setFrom(e.target.value)} />
           </Field>
           <Field label="Show">
-            <select className={inputClass} value={days} onChange={(e) => setDays(Number(e.target.value))}>
+            <select className="field" value={days} onChange={(e) => setDays(Number(e.target.value))}>
               <option value={1}>One day</option>
               <option value={7}>One week</option>
               <option value={31}>One month</option>
             </select>
           </Field>
         </div>
-        {list.data?.length === 0 && <p className="text-gray-600">No appointments in this period.</p>}
-        <ul className="divide-y divide-gray-200">
+        {list.data?.length === 0 && <p className="text-mute">No appointments in this period.</p>}
+        <ul className="divide-y divide-line">
           {list.data?.map((a) => (
             <li key={a.id} className="py-4 flex flex-wrap items-start justify-between gap-4">
               <div>
-                <p className="font-semibold">
+                <p className="font-medium">
                   {dateIn(a.starts_at, timezone)}, {timeIn(a.starts_at, timezone)} to {timeIn(a.ends_at, timezone)}
                 </p>
                 <p>{a.service.name}, {money(a.price_cents, currency)}</p>
-                <p className="text-gray-600">
+                <p className="text-mute">
                   {[a.customer.full_name, a.customer.phone, a.customer.email].filter(Boolean).join(' · ')}
                 </p>
                 {a.notes && <p className="mt-1 whitespace-pre-wrap">“{a.notes}”</p>}

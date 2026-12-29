@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/auth';
-import { Button, Card, Field, Input, Loading, Notice, Page } from '@/components/account/ui';
+import { Button, Field, Input, Loading, Notice, FormPage } from '@/components/account/ui';
 import { safeNext } from '@/lib/format';
 import { errorText } from '@/lib/salon';
 
@@ -34,8 +34,7 @@ function LoginForm() {
   };
 
   return (
-    <Page title="Log in" narrow>
-      <Card>
+    <FormPage title="Log in">
         <form onSubmit={handleSubmit} className="space-y-4">
           <Notice>{error}</Notice>
           <Field label="Email">
@@ -55,14 +54,13 @@ function LoginForm() {
           </Button>
         </form>
         <p className="mt-6 text-center">
-          <Link href="/reset-password" className="underline">Forgot your password?</Link>
+          <Link href="/reset-password" className="link">Forgot your password?</Link>
         </p>
         <p className="mt-2 text-center">
           New here?{' '}
-          <Link href={`/signup?next=${encodeURIComponent(next)}`} className="underline">Create an account</Link>
+          <Link href={`/signup?next=${encodeURIComponent(next)}`} className="link">Create an account</Link>
         </p>
-      </Card>
-    </Page>
+    </FormPage>
   );
 }
 

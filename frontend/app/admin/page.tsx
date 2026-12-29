@@ -31,8 +31,8 @@ export default function AdminPage() {
             type="button"
             aria-current={name === tab ? 'page' : undefined}
             onClick={() => setTab(name)}
-            className={`rounded-lg px-4 py-2 ${
-              name === tab ? 'bg-gray-900 text-white' : 'bg-white border border-gray-300 hover:bg-gray-50'
+            className={`min-h-[44px] border px-4 py-2 ${
+              name === tab ? 'border-plum bg-plum text-white' : 'border-line hover:border-plum'
             }`}
           >
             {name}

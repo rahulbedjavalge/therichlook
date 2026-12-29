@@ -39,15 +39,15 @@ export default function Offers({ settings }: { settings: Settings }) {
     <>
       <Notice>{error || action.error}</Notice>
       <Card title="Offers">
-        <p className="text-gray-600">
+        <p className="text-mute">
           An offer lowers the price of every service on its days. If several overlap, the biggest discount counts.
         </p>
-        <ul className="divide-y divide-gray-200">
+        <ul className="divide-y divide-line">
           {data?.map((o) => (
             <li key={o.id} className="py-4 flex flex-wrap items-center justify-between gap-4">
               <div>
-                <p className="font-semibold">{o.title}, {o.discount_percent}% off</p>
-                <p className="text-gray-600">
+                <p className="font-medium">{o.title}, {o.discount_percent}% off</p>
+                <p className="text-mute">
                   {o.starts_on} to {o.ends_on}
                   {!o.active ? ' (switched off)' : o.ends_on < today ? ' (ended)' : ''}
                 </p>

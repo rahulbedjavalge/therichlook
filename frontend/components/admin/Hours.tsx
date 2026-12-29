@@ -42,16 +42,16 @@ function WeeklyHours() {
             return (
               <div key={weekday} className="flex flex-wrap items-center gap-3">
                 <label className="w-36 flex items-center gap-2">
-                  <input type="checkbox" name={`open-${weekday}`} defaultChecked={!hours.closed} />
+                  <input type="checkbox" className="accent-lacquer" name={`open-${weekday}`} defaultChecked={!hours.closed} />
                   {day}
                 </label>
                 <Input
-                  className="!w-32" type="time" required name={`from-${weekday}`}
+                  className="!w-40" type="time" required name={`from-${weekday}`}
                   aria-label={`${day} opens`} defaultValue={hours.opens.slice(0, 5)}
                 />
                 <span>to</span>
                 <Input
-                  className="!w-32" type="time" required name={`to-${weekday}`}
+                  className="!w-40" type="time" required name={`to-${weekday}`}
                   aria-label={`${day} closes`} defaultValue={hours.closes.slice(0, 5)}
                 />
               </div>
@@ -89,11 +89,11 @@ function Closures({ settings }: { settings: Settings }) {
 
   return (
     <Card title="Closed days">
-      <p className="text-gray-600 mb-4">
+      <p className="text-mute mb-4">
         For holidays and other days off. Appointments that are already booked stay, so cancel those yourself.
       </p>
       <Notice>{error || action.error}</Notice>
-      <ul className="divide-y divide-gray-200 mb-4">
+      <ul className="divide-y divide-line mb-4">
         {data?.filter((c) => c.day >= today).map((c) => (
           <li key={c.day} className="py-3 flex items-center justify-between gap-4">
             <span>{[c.day, c.reason].filter(Boolean).join(', ')}</span>

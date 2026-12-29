@@ -37,17 +37,17 @@ export default function Customers({ settings, me }: { settings: Settings; me: st
         <Button type="submit" variant="secondary">Search</Button>
       </form>
       <Notice>{error || action.error}</Notice>
-      {data?.length === 0 && <p className="text-gray-600">Nobody found.</p>}
-      <ul className="divide-y divide-gray-200">
+      {data?.length === 0 && <p className="text-mute">Nobody found.</p>}
+      <ul className="divide-y divide-line">
         {data?.map((c) => (
           <li key={c.id} className="py-4 flex flex-wrap items-center justify-between gap-4">
             <div>
-              <p className="font-semibold">
+              <p className="font-medium">
                 {c.full_name || c.email}
-                {c.role === 'admin' && <span className="ml-2 text-sm font-normal text-amber-800">Staff</span>}
+                {c.role === 'admin' && <span className="ml-2 tag">Staff</span>}
               </p>
-              <p className="text-gray-600">{[c.phone, c.email].filter(Boolean).join(' · ')}</p>
-              <p className="text-sm text-gray-600">Joined {dateIn(c.created_at, settings.timezone)}</p>
+              <p className="text-mute">{[c.phone, c.email].filter(Boolean).join(' · ')}</p>
+              <p className="text-sm text-mute">Joined {dateIn(c.created_at, settings.timezone)}</p>
             </div>
             {c.id !== me && (asking === c.id ? (
               <div className="flex flex-wrap items-center gap-2">
@@ -67,7 +67,7 @@ export default function Customers({ settings, me }: { settings: Settings; me: st
           </li>
         ))}
       </ul>
-      {data?.length === 100 && <p className="text-gray-600">Showing the newest 100. Search to find others.</p>}
+      {data?.length === 100 && <p className="text-mute">Showing the newest 100. Search to find others.</p>}
     </Card>
   );
 }

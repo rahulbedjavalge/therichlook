@@ -4,7 +4,7 @@ import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/auth';
-import { Button, Card, Field, Input, Loading, Notice, Page } from '@/components/account/ui';
+import { Button, Field, Input, Loading, Notice, FormPage } from '@/components/account/ui';
 import { safeNext } from '@/lib/format';
 import { errorText } from '@/lib/salon';
 
@@ -38,17 +38,16 @@ function SignupForm() {
 
   if (confirmEmail) {
     return (
-      <Page title="Check your email" narrow>
+      <FormPage title="Check your email">
         <Notice tone="success">
           We sent a link to {form.email}. Open it to confirm your account and carry on.
         </Notice>
-      </Page>
+      </FormPage>
     );
   }
 
   return (
-    <Page title="Create an account" narrow>
-      <Card>
+    <FormPage title="Create an account">
         <form onSubmit={handleSubmit} className="space-y-4">
           <Notice>{error}</Notice>
           <Field label="Full name">
@@ -76,10 +75,9 @@ function SignupForm() {
         </form>
         <p className="mt-6 text-center">
           Already have an account?{' '}
-          <Link href={`/login?next=${encodeURIComponent(next)}`} className="underline">Log in</Link>
+          <Link href={`/login?next=${encodeURIComponent(next)}`} className="link">Log in</Link>
         </p>
-      </Card>
-    </Page>
+    </FormPage>
   );
 }
 

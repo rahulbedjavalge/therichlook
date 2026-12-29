@@ -43,9 +43,9 @@ function Upcoming({ appointment, calendar, onChanged }: {
     <li className="py-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-semibold">{appointment.service.name}</p>
+          <p className="font-medium">{appointment.service.name}</p>
           <p>{dateIn(appointment.starts_at, timezone)} at {timeIn(appointment.starts_at, timezone)}</p>
-          <p className="text-sm text-gray-600">{money(appointment.price_cents, currency)}</p>
+          <p className="text-sm text-mute">{money(appointment.price_cents, currency)}</p>
         </div>
         {mode === 'view' && (
           <div className="flex gap-2">
@@ -119,7 +119,7 @@ function Profile() {
             <Input type="tel" autoComplete="tel" maxLength={40} value={phone} onChange={(e) => setPhone(e.target.value)} />
           </Field>
         </div>
-        <p className="text-gray-600">{user?.email}</p>
+        <p className="text-mute">{user?.email}</p>
         <Notice>{error}</Notice>
         {saved && <Notice tone="success">Your details are saved.</Notice>}
         <Button type="submit" variant="secondary">Save details</Button>
@@ -149,28 +149,28 @@ export default function DashboardPage() {
   return (
     <Page
       title={user.name ? `Hello, ${user.name}` : 'Your appointments'}
-      intro={user.role === 'admin' && <Link href="/admin" className="underline">Go to the staff page</Link>}
+      intro={user.role === 'admin' && <Link href="/admin" className="link">Go to the staff page</Link>}
     >
       <Card title="Upcoming appointments">
         {upcoming.length === 0 ? (
           <p>Nothing booked yet.</p>
         ) : (
-          <ul className="divide-y divide-gray-200">
+          <ul className="divide-y divide-line">
             {upcoming.map((a) => (
               <Upcoming key={a.id} appointment={a} calendar={calendar} onChanged={reload} />
             ))}
           </ul>
         )}
-        <Link href="/booking" className="mt-4 inline-block underline">Book an appointment</Link>
+        <Link href="/booking" className="mt-4 inline-block link">Book an appointment</Link>
       </Card>
 
       {past.length > 0 && (
         <Card title="History">
-          <ul className="divide-y divide-gray-200">
+          <ul className="divide-y divide-line">
             {past.map((a) => (
               <li key={a.id} className="py-3 flex flex-wrap justify-between gap-2">
                 <span>{a.service.name}, {dateIn(a.starts_at, calendar.settings.timezone)}</span>
-                <span className="text-gray-600">{STATUS_LABELS[a.status]}</span>
+                <span className="text-mute">{STATUS_LABELS[a.status]}</span>
               </li>
             ))}
           </ul>

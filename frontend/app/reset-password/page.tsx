@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth';
-import { Button, Card, Field, Input, Loading, Notice, Page } from '@/components/account/ui';
+import { Button, Field, Input, Loading, Notice, FormPage } from '@/components/account/ui';
 import { errorText } from '@/lib/salon';
 import { supabase } from '@/lib/supabase';
 
@@ -38,19 +38,18 @@ export default function ResetPasswordPage() {
 
   if (done) {
     return (
-      <Page title={user ? 'Password changed' : 'Check your email'} narrow>
+      <FormPage title={user ? 'Password changed' : 'Check your email'}>
         <Notice tone="success">
           {user
-            ? <>Your new password is set. <Link href="/dashboard" className="underline">Go to your appointments</Link></>
+            ? <>Your new password is set. <Link href="/dashboard" className="link">Go to your appointments</Link></>
             : `If ${value} has an account, we sent it a link to choose a new password.`}
         </Notice>
-      </Page>
+      </FormPage>
     );
   }
 
   return (
-    <Page title={user ? 'Choose a new password' : 'Reset your password'} narrow>
-      <Card>
+    <FormPage title={user ? 'Choose a new password' : 'Reset your password'}>
         <form onSubmit={handleSubmit} className="space-y-4">
           <Notice>{error}</Notice>
           {user ? (
@@ -81,7 +80,6 @@ export default function ResetPasswordPage() {
             {user ? 'Save password' : 'Send reset link'}
           </Button>
         </form>
-      </Card>
-    </Page>
+    </FormPage>
   );
 }
