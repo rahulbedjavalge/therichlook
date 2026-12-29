@@ -1,56 +1,49 @@
 'use client';
 
+import { useState } from 'react';
+import Appointments from '@/components/admin/Appointments';
+import Customers from '@/components/admin/Customers';
+import Hours from '@/components/admin/Hours';
+import Offers from '@/components/admin/Offers';
+import Services from '@/components/admin/Services';
+import { Loading, Notice, Page } from '@/components/account/ui';
 import { useAdminGuard } from '@/hooks/useAuthGuard';
+import { useLoad } from '@/hooks/useLoad';
+import { getSettings } from '@/lib/salon';
+
+const TABS = ['Appointments', 'Customers', 'Services', 'Offers', 'Hours and rules'] as const;
 
 export default function AdminPage() {
-  const { user, loading } = useAdminGuard();
+  const { user } = useAdminGuard();
+  const { data: settings, error, reload } = useLoad(getSettings);
+  const [tab, setTab] = useState<(typeof TABS)[number]>('Appointments');
 
-  if (loading) return <div className="flex items-center justify-center min-h-screen">Loading...</div>;
+  if (!user) return <Loading />;
+  if (error) return <Page title="Staff"><Notice>{error}</Notice></Page>;
+  if (!settings) return <Loading />;
 
   return (
-    <div className="min-h-screen bg-gray-50 py-12 px-4">
-      <div className="max-w-6xl mx-auto">
-        <h1 className="text-4xl font-bold mb-8">Admin Dashboard</h1>
-
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-6 mb-8">
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="text-gray-600 text-sm font-semibold mb-2">Total Bookings</h3>
-            <p className="text-3xl font-bold text-amber-600">42</p>
-          </div>
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="text-gray-600 text-sm font-semibold mb-2">Today's Appointments</h3>
-            <p className="text-3xl font-bold text-amber-600">8</p>
-          </div>
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="text-gray-600 text-sm font-semibold mb-2">Active Offers</h3>
-            <p className="text-3xl font-bold text-amber-600">3</p>
-          </div>
-          <div className="bg-white p-6 rounded-lg shadow">
-            <h3 className="text-gray-600 text-sm font-semibold mb-2">Total Users</h3>
-            <p className="text-3xl font-bold text-amber-600">156</p>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-          <div className="bg-white rounded-lg shadow p-8">
-            <h2 className="text-2xl font-bold mb-6">Create Offer</h2>
-            <div className="space-y-4">
-              <input placeholder="Offer Title" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
-              <input placeholder="Discount %" type="number" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
-              <button className="w-full btn-primary">Create Offer</button>
-            </div>
-          </div>
-
-          <div className="bg-white rounded-lg shadow p-8">
-            <h2 className="text-2xl font-bold mb-6">Manage Slots</h2>
-            <div className="space-y-4">
-              <input placeholder="Opening Time" type="time" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
-              <input placeholder="Closing Time" type="time" className="w-full px-4 py-2 border border-gray-300 rounded-lg" />
-              <button className="w-full btn-primary">Update Slots</button>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <Page title="Staff">
+      <nav className="flex flex-wrap gap-2" aria-label="Staff sections">
+        {TABS.map((name) => (
+          <button
+            key={name}
+            type="button"
+            aria-current={name === tab ? 'page' : undefined}
+            onClick={() => setTab(name)}
+            className={`rounded-lg px-4 py-2 ${
+              name === tab ? 'bg-gray-900 text-white' : 'bg-white border border-gray-300 hover:bg-gray-50'
+            }`}
+          >
+            {name}
+          </button>
+        ))}
+      </nav>
+      {tab === 'Appointments' && <Appointments settings={settings} />}
+      {tab === 'Customers' && <Customers settings={settings} me={user.id} />}
+      {tab === 'Services' && <Services settings={settings} />}
+      {tab === 'Offers' && <Offers settings={settings} />}
+      {tab === 'Hours and rules' && <Hours settings={settings} onSettings={reload} />}
+    </Page>
   );
 }
