@@ -1,6 +1,9 @@
+'use client';
+
 import Link from 'next/link';
 import Hours from './Hours';
-import { isSample, salon } from '@/content/site';
+import { Contact, useSalonInfo } from './SalonInfo';
+import { salon } from '@/content/site';
 
 const links = [
   ['/services', 'Services'],
@@ -12,6 +15,7 @@ const links = [
 ];
 
 export default function Footer() {
+  const { isSample } = useSalonInfo();
   return (
     <footer className="on-dark bg-plum text-powder">
       <div className="wrap grid gap-12 py-16 md:grid-cols-2 lg:grid-cols-[1.3fr_1fr_1.5fr_1fr]">
@@ -23,15 +27,7 @@ export default function Footer() {
         </div>
         <address className="not-italic">
           <h2 className="mb-3 font-sans font-medium text-white">Visit</h2>
-          {salon.address.map((l) => (
-            <p key={l}>{l}</p>
-          ))}
-          <a className="mt-3 block w-fit py-1 hover:underline" href={salon.phoneHref}>
-            {salon.phone}
-          </a>
-          <a className="block w-fit py-1 hover:underline" href={`mailto:${salon.email}`}>
-            {salon.email}
-          </a>
+          <Contact linkClassName="hover:underline" />
         </address>
         <div>
           <h2 className="mb-3 font-sans font-medium text-white">Hours</h2>
@@ -52,7 +48,7 @@ export default function Footer() {
       </div>
       <div className="wrap flex flex-col gap-2 border-t border-white/15 py-6 text-sm sm:flex-row sm:justify-between">
         <p>&copy; {new Date().getFullYear()} {salon.fullName}</p>
-        {isSample && <p>Preview site: prices, hours and contact details are samples.</p>}
+        {isSample && <p>Preview site: contact details and prices are samples.</p>}
       </div>
     </footer>
   );

@@ -14,6 +14,26 @@ export interface Article {
 /** Newest first. */
 export const articles: Article[] = [
   {
+    slug: 'beard-between-visits',
+    title: 'Keep a beard tidy between visits',
+    excerpt: 'Where to draw the neck line, how often to wash and what to leave to the barber.',
+    category: 'Grooming',
+    date: '2026-12-29',
+    image: '/images/studies/fade.webp',
+    alt: 'Close view of dark hair fading down to bare skin',
+    body: [
+      { p: 'A beard looks its best for a week or two after a shape-up. A few minutes at home stretches that much further.' },
+      { h: 'Find the neck line' },
+      { p: 'Look straight ahead and place two fingers above your Adam’s apple. Shave below that point and leave everything above it. Going higher makes the jaw look softer than it is.' },
+      { h: 'Leave the cheeks alone' },
+      { p: 'Only remove the stray hairs above your natural line. A cheek line cut too low takes weeks to grow back, so let the salon set it and simply follow it.' },
+      { h: 'Wash, dry, comb, trim' },
+      { list: ['Wash two or three times a week with a mild cleanser.', 'Pat dry, then work in a few drops of oil down to the skin.', 'Comb downward before trimming, and only trim a dry beard.', 'Start with a longer guard than you think you need.'] },
+      { h: 'When to come in' },
+      { p: 'Every three to four weeks suits most beards. Come sooner if you’re growing it longer, since that is when the shape is easiest to lose.' },
+    ],
+  },
+  {
     slug: 'hair-trends-2026',
     title: 'Four hair trends worth trying',
     excerpt: 'Deeper balayage, the modern shag, peach tones and a proper fringe, with a note on who each one suits.',

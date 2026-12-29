@@ -4,12 +4,22 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
-import { bookingHref, looks, type LookKind } from '@/content/site';
+import { bookingHref, type Look } from '@/content/site';
 
-const filters: ('All' | LookKind)[] = ['All', 'Colour', 'Cut', 'Styling', 'Nails'];
+/**
+ * Which tiles are enlarged so that the four-column grid ends in a full row,
+ * whatever number of looks the owner has added.
+ */
+function tile(i: number, count: number): 'large' | 'wide' | null {
+  const spare = count % 4;
+  if (i === 0) return spare === 0 || spare === 1 ? 'large' : 'wide';
+  if (i === Math.min(5, count - 1) && (spare === 0 || spare === 2)) return 'wide';
+  return null;
+}
 
-export default function Gallery() {
-  const [filter, setFilter] = useState<(typeof filters)[number]>('All');
+export default function Gallery({ looks }: { looks: Look[] }) {
+  const filters = ['All', ...Array.from(new Set(looks.map((l) => l.kind).filter(Boolean)))];
+  const [filter, setFilter] = useState('All');
   const [index, setIndex] = useState<number | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
 
@@ -48,12 +58,12 @@ export default function Gallery() {
 
       <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
         {shown.map((l, i) => {
-          // In the full view the first and sixth looks take a double-size tile.
-          const big = filter === 'All' && (i === 0 || i === 5);
+          const size = filter === 'All' ? tile(i, shown.length) : null;
+          const big = size !== null;
           return (
-            <li key={l.slug} className={big ? 'col-span-2 lg:row-span-2' : ''}>
+            <li key={l.slug} className={size === 'large' ? 'col-span-2 lg:row-span-2' : size === 'wide' ? 'col-span-2' : ''}>
               <button type="button" onClick={() => setIndex(i)} className="group flex h-full w-full flex-col text-left">
-                <span className={`relative block w-full overflow-hidden bg-powder ${big ? 'aspect-[4/5] lg:aspect-auto lg:flex-1' : 'aspect-[4/5]'}`}>
+                <span className={`relative block w-full overflow-hidden bg-powder ${big ? 'aspect-[4/5] lg:aspect-auto lg:min-h-[320px] lg:flex-1' : 'aspect-[4/5]'}`}>
                   <Image
                     src={l.image}
                     alt={l.alt}
@@ -97,7 +107,7 @@ export default function Gallery() {
                 <p className="mt-4 text-lg">{active.note}</p>
               </div>
               <div className="mt-8 flex items-center gap-2 md:mb-auto">
-                <Link href={bookingHref(active.service)} className="btn-primary mr-auto">
+                <Link href={bookingHref(active.service || undefined)} className="btn-primary mr-auto">
                   Book this look
                 </Link>
                 {shown.length > 1 && (

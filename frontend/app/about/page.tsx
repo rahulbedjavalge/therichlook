@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import PageShell from '@/components/site/PageShell';
+import { getTeam } from '@/lib/catalog';
 
 export const metadata: Metadata = {
   title: 'About',
@@ -15,7 +16,8 @@ const visit = [
   { title: 'You can do it at home', text: 'Before you leave we show you how to recreate the finish, and what is worth using on it.' },
 ];
 
-export default function AboutPage() {
+export default async function AboutPage() {
+  const team = await getTeam();
   return (
     <PageShell>
       <section className="bg-lacquer text-white">
@@ -23,8 +25,9 @@ export default function AboutPage() {
           <div className="on-dark flex flex-col justify-center px-5 py-16 sm:px-8 sm:py-24 lg:pl-[max(3rem,calc((100vw-80rem)/2+3rem))] lg:pr-16">
             <h1 className="title-xl">A salon that listens before it cuts</h1>
             <p className="mt-6 max-w-lg text-lg leading-relaxed text-white/90">
-              The Rich Look Saloon began with a simple idea: everyone deserves to feel good in their own hair. Luxury,
-              for us, is care and attention, and it should feel welcoming to whoever walks in.
+              The Rich Look Saloon began with a simple idea: everyone deserves to feel good in their own hair. We
+              are a unisex salon, so partners, parents and children can all come to the same place, and nobody has to
+              explain why they are here.
             </p>
           </div>
           <div className="relative min-h-[380px] sm:min-h-[520px] lg:min-h-[680px]">
@@ -46,6 +49,28 @@ export default function AboutPage() {
           </div>
         </div>
       </section>
+
+      {team.length > 0 && (
+        <section className="border-t border-line">
+          <div className="wrap py-16 sm:py-24">
+            <h2 className="title-lg">The team</h2>
+            <ul className="mt-12 grid gap-x-6 gap-y-12 sm:grid-cols-2 lg:grid-cols-4">
+              {team.map((m) => (
+                <li key={m.id}>
+                  {m.photo && (
+                    <div className="relative mb-5 aspect-[4/5] bg-powder">
+                      <Image src={m.photo} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                    </div>
+                  )}
+                  <h3 className="title-md">{m.name}</h3>
+                  {m.title && <p className="text-mute">{m.title}</p>}
+                  {m.bio && <p className="mt-3">{m.bio}</p>}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
 
       <section className="bg-powder">
         <div className="wrap flex flex-col items-start gap-8 py-16 sm:py-20 lg:flex-row lg:items-center lg:justify-between">

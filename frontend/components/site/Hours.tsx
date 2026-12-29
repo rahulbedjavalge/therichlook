@@ -1,4 +1,6 @@
-import { openingHours } from '@/content/site';
+'use client';
+
+import { useSalonInfo } from './SalonInfo';
 
 const time = (t: string) => {
   const [h, m] = t.split(':').map(Number);
@@ -7,8 +9,9 @@ const time = (t: string) => {
 
 /** Weekly opening hours, Monday first, with neighbouring equal days joined. */
 export default function Hours({ className = '' }: { className?: string }) {
+  const { hours } = useSalonInfo();
   const rows: { from: string; to: string; text: string }[] = [];
-  for (const d of [...openingHours.slice(1), openingHours[0]]) {
+  for (const d of [...hours.slice(1), hours[0]]) {
     const text = d.open && d.close ? `${time(d.open)} to ${time(d.close)}` : 'Closed';
     const last = rows[rows.length - 1];
     if (last?.text === text) last.to = d.day;
