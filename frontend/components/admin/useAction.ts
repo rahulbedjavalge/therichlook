@@ -28,3 +28,5 @@ export function useAction() {
 
 export const text = (form: FormData, name: string) => String(form.get(name) ?? '').trim();
 export const number = (form: FormData, name: string) => Number(form.get(name));
+export const cents = (form: FormData, name: string) => Math.round(number(form, name) * 100);
+export const checked = (form: FormData, name: string) => form.get(name) === 'on';

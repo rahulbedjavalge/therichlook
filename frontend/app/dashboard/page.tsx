@@ -8,9 +8,10 @@ import { STATUS_LABELS } from '@/components/account/status';
 import { Button, Card, Field, Input, Loading, Notice, Page } from '@/components/account/ui';
 import { useAuthGuard } from '@/hooks/useAuthGuard';
 import { useLoad } from '@/hooks/useLoad';
-import { dateIn, money, timeIn } from '@/lib/format';
+import { dateIn, dayIn, money, shortDay, timeIn } from '@/lib/format';
 import {
-  cancel, errorText, getClosures, getHours, getMyAppointments, getSettings, reschedule, type Appointment,
+  cancel, errorText, getClosures, getHours, getMyAppointments, getMyWaitlist, getRescheduleSlots, getSettings,
+  reschedule, serviceNames, type Appointment,
 } from '@/lib/salon';
 
 function Upcoming({ appointment, calendar, onChanged }: {
@@ -18,7 +19,9 @@ function Upcoming({ appointment, calendar, onChanged }: {
   calendar: Calendar;
   onChanged: () => Promise<void>;
 }) {
-  const { timezone, currency } = calendar.settings;
+  const { timezone, currency, cancel_notice_hours: notice, phone } = calendar.settings;
+  const canChange =
+    appointment.status === 'booked' && Date.parse(appointment.starts_at) - notice * 3_600_000 > Date.now();
   const [mode, setMode] = useState<'view' | 'move' | 'cancel'>('view');
   const [day, setDay] = useState('');
   const [slot, setSlot] = useState('');
@@ -43,17 +46,18 @@ function Upcoming({ appointment, calendar, onChanged }: {
     <li className="py-4 space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <p className="font-medium">{appointment.service.name}</p>
-          <p>{dateIn(appointment.starts_at, timezone)} at {timeIn(appointment.starts_at, timezone)}</p>
+          <p className="font-medium">{serviceNames(appointment)}</p>
+          <p>{dateIn(appointment.starts_at, timezone)} at {timeIn(appointment.starts_at, timezone)}{appointment.staff && `, with ${appointment.staff.name}`}</p>
           <p className="text-sm text-mute">{money(appointment.price_cents, currency)}</p>
         </div>
-        {mode === 'view' && (
+        {mode === 'view' && canChange && (
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setMode('move')}>Move</Button>
             <Button variant="danger" onClick={() => setMode('cancel')}>Cancel</Button>
           </div>
         )}
       </div>
+      {!canChange && <p className="text-sm text-mute">To change this appointment, please call us{phone && ` on ${phone}`}.</p>}
 
       <Notice>{error}</Notice>
 
@@ -70,7 +74,8 @@ function Upcoming({ appointment, calendar, onChanged }: {
       {mode === 'move' && (
         <div className="space-y-4">
           <SlotPicker
-            serviceSlug={appointment.service.slug}
+            load={(d) => getRescheduleSlots(appointment.id, d)}
+            loadKey={appointment.id}
             calendar={calendar}
             day={day}
             slot={slot}
@@ -134,22 +139,24 @@ export default function DashboardPage() {
     const [appointments, settings, hours, closures] = await Promise.all([
       getMyAppointments(user!.id), getSettings(), getHours(), getClosures(),
     ]);
-    return { appointments, calendar: { settings, hours, closures } };
+    const waitlist = await getMyWaitlist(user!.id, dayIn(new Date(), settings.timezone));
+    return { appointments, waitlist, calendar: { settings, hours, closures } };
   }, user?.id ?? null);
 
   if (!user) return <Loading />;
   if (error) return <Page title="Your appointments"><Notice>{error}</Notice></Page>;
   if (!data) return <Loading />;
 
-  const { appointments, calendar } = data;
-  const isUpcoming = (a: Appointment) => a.status === 'booked' && new Date(a.starts_at) > new Date();
+  const { appointments, waitlist, calendar } = data;
+  const { settings } = calendar;
+  const isUpcoming = (a: Appointment) => ['booked', 'arrived'].includes(a.status) && new Date(a.starts_at) > new Date();
   const upcoming = appointments.filter(isUpcoming).reverse();
   const past = appointments.filter((a) => !isUpcoming(a));
 
   return (
     <Page
       title={user.name ? `Hello, ${user.name}` : 'Your appointments'}
-      intro={user.role === 'admin' && <Link href="/admin" className="link">Go to the staff page</Link>}
+      intro={user.role === 'admin' && <Link href="/admin" className="link">Go to salon admin</Link>}
     >
       <Card title="Upcoming appointments">
         {upcoming.length === 0 ? (
@@ -161,15 +168,27 @@ export default function DashboardPage() {
             ))}
           </ul>
         )}
+        {upcoming.length > 0 && settings.cancel_notice_hours > 0 && (
+          <p className="mt-2 text-sm text-mute">
+            You can move or cancel online until {settings.cancel_notice_hours} hours before.
+          </p>
+        )}
         <Link href="/booking" className="mt-4 inline-block link">Book an appointment</Link>
       </Card>
+
+      {waitlist.length > 0 && (
+        <Card title="Waitlist">
+          <p className="mb-2">We will get in touch if a time opens up.</p>
+          <ul>{waitlist.map((w) => <li key={w.id}>{shortDay(w.day)}{w.wants && `, ${w.wants}`}</li>)}</ul>
+        </Card>
+      )}
 
       {past.length > 0 && (
         <Card title="History">
           <ul className="divide-y divide-line">
             {past.map((a) => (
               <li key={a.id} className="py-3 flex flex-wrap justify-between gap-2">
-                <span>{a.service.name}, {dateIn(a.starts_at, calendar.settings.timezone)}</span>
+                <span>{serviceNames(a)}, {dateIn(a.starts_at, calendar.settings.timezone)}</span>
                 <span className="text-mute">{STATUS_LABELS[a.status]}</span>
               </li>
             ))}

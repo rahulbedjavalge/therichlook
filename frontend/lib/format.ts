@@ -46,3 +46,41 @@ export const duration = (minutes: number) => {
 /** Only paths on this site are accepted, so a link cannot send people elsewhere after login. */
 export const safeNext = (next: string | null, fallback = '/dashboard') =>
   next && /^\/(?![/\\])/.test(next) ? next : fallback;
+
+/** Minutes since midnight in the salon's time zone. */
+export const minuteIn = (iso: string, timeZone: string) => {
+  const [h, m] = timeIn(iso, timeZone).split(':').map(Number);
+  return h * 60 + m;
+};
+
+export const clock = (minute: number) =>
+  `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+
+export const minutesOf = (time: string) => {
+  const [h, m] = time.split(':').map(Number);
+  return h * 60 + m;
+};
+
+/** The moment when clocks at the salon show this day and time. */
+export const momentAt = (day: string, time: string, timeZone: string) => {
+  const target = Date.parse(`${day}T${time.slice(0, 5)}:00Z`);
+  let guess = target;
+  // The second round corrects days on which the clocks change.
+  for (let i = 0; i < 2; i++) {
+    const at = new Date(guess);
+    const shown = Date.parse(`${dayIn(at, timeZone)}T${timeIn(at.toISOString(), timeZone)}:00Z`);
+    guess += target - shown;
+  }
+  return new Date(guess).toISOString();
+};
+
+export const longDay = (day: string) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'long', day: 'numeric', month: 'long' })
+    .format(new Date(`${day}T00:00:00Z`));
+
+export const shortDay = (day: string) =>
+  new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
+    .format(new Date(`${day}T00:00:00Z`));
+
+/** Monday of the week that contains the day. */
+export const mondayOf = (day: string) => addDays(day, -((weekdayOf(day) + 6) % 7));

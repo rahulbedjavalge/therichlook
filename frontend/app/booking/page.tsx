@@ -7,22 +7,32 @@ import { useAuth } from '@/contexts/auth';
 import SlotPicker from '@/components/account/SlotPicker';
 import { Button, Card, Field, Loading, Notice, Page } from '@/components/account/ui';
 import { useLoad } from '@/hooks/useLoad';
-import { dateIn, duration, money, timeIn } from '@/lib/format';
-import { book, errorText, getClosures, getHours, getServices, getSettings, type Slot } from '@/lib/salon';
+import { dateIn, duration, money, shortDay, timeIn } from '@/lib/format';
+import {
+  book, errorText, getCategories, getClosures, getHours, getServices, getSettings, getSlots, getStaff, getStaffServices,
+  joinWaitlist, type Slot,
+} from '@/lib/salon';
 
 function BookingForm() {
   const params = useSearchParams();
   const router = useRouter();
   const { user, loading } = useAuth();
   const { data, error: loadError } = useLoad(async () => {
-    const [services, settings, hours, closures] = await Promise.all([
-      getServices(), getSettings(), getHours(), getClosures(),
+    const [services, categories, staff, staffServices, settings, hours, closures] = await Promise.all([
+      getServices(), getCategories(), getStaff(), getStaffServices(), getSettings(), getHours(), getClosures(),
     ]);
-    return { services: services.filter((s) => s.active), calendar: { settings, hours, closures } };
+    return {
+      services: services.filter((s) => s.active),
+      categories: categories.filter((c) => c.active),
+      staff: staff.filter((m) => m.active && m.online),
+      staffServices,
+      calendar: { settings, hours, closures },
+    };
   });
 
   // The choice is kept in the address, so it survives logging in halfway.
-  const [slug, setSlug] = useState(params.get('service') ?? '');
+  const [picked, setPicked] = useState<string[]>(() => (params.get('service') ?? '').split(',').filter(Boolean));
+  const [staffId, setStaffId] = useState(params.get('with') ?? '');
   const [day, setDay] = useState(params.get('day') ?? '');
   const [startsAt, setStartsAt] = useState(() => {
     const at = params.get('at') ?? '';
@@ -33,137 +43,195 @@ function BookingForm() {
   const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
-  const [booked, setBooked] = useState(false);
+  const [done, setDone] = useState<'booked' | 'waiting' | null>(null);
 
   if (loadError) return <Page title="Book an appointment"><Notice>{loadError}</Notice></Page>;
   if (!data || loading) return <Loading />;
 
-  const { services, calendar } = data;
-  const { timezone, currency } = calendar.settings;
-  const categories = [...new Set(services.map((s) => s.category))];
-  const service = services.find((s) => s.slug === slug);
+  const { services, categories, staff, staffServices, calendar } = data;
+  const { timezone, currency, policy } = calendar.settings;
+  const chosen = services.filter((s) => picked.includes(s.slug));
+  const slugs = chosen.map((s) => s.slug);
+  const minutes = chosen.reduce((sum, s) => sum + s.duration_min, 0);
+  const fullPrice = chosen.reduce((sum, s) => sum + s.price_cents, 0);
+  const from = chosen.some((s) => s.price_from) ? 'from ' : '';
+  const able = staff.filter((m) =>
+    chosen.every((s) => staffServices.some((x) => x.staff_id === m.id && x.service_id === s.id))
+  );
+  const person = able.find((m) => m.id === staffId);
 
   const pickSlot = (slot: Slot | null) => {
     setStartsAt(slot?.starts_at ?? '');
     setPrice(slot?.price_cents ?? null);
   };
+  const toggle = (slug: string) => {
+    setPicked(picked.includes(slug) ? picked.filter((p) => p !== slug) : [...slugs, slug]);
+    pickSlot(null);
+  };
 
-  const confirm = async () => {
-    if (!service) return;
-    if (!user) {
-      const next = `/booking?${new URLSearchParams({ service: slug, day, at: startsAt })}`;
-      router.push(`/login?next=${encodeURIComponent(next)}`);
-      return;
-    }
+  const goToLogin = () => {
+    const next = `/booking?${new URLSearchParams({
+      service: slugs.join(','), ...(person && { with: person.id }), day, ...(startsAt && { at: startsAt }),
+    })}`;
+    router.push(`/login?next=${encodeURIComponent(next)}`);
+  };
+
+  const run = async (action: () => Promise<unknown>, result: 'booked' | 'waiting') => {
     setError('');
     setBusy(true);
     try {
-      await book(slug, startsAt, notes.trim());
-      setBooked(true);
+      await action();
+      setDone(result);
     } catch (err) {
       setError(errorText(err));
-      pickSlot(null);
-      setRefresh((n) => n + 1);
+      if (result === 'booked') {
+        pickSlot(null);
+        setRefresh((n) => n + 1);
+      }
     } finally {
       setBusy(false);
     }
   };
 
-  if (booked && service) {
+  if (done) {
     return (
-      <Page title="You're booked">
+      <Page title={done === 'booked' ? 'You’re booked' : 'You’re on the waitlist'}>
         <Card>
-          <p className="text-lg font-medium">{service.name}</p>
-          <p>{dateIn(startsAt, timezone)} at {timeIn(startsAt, timezone)}</p>
-          <Link href="/dashboard" className="mt-4 inline-block link">See or change your appointments</Link>
+          <p className="text-lg font-medium">{chosen.map((s) => s.name).join(' + ')}</p>
+          {done === 'booked' ? (
+            <p>{dateIn(startsAt, timezone)} at {timeIn(startsAt, timezone)}{person && `, with ${person.name}`}</p>
+          ) : (
+            <p>We will get in touch if a time opens up on {shortDay(day)}.</p>
+          )}
+          <Link href="/dashboard" className="mt-4 inline-block link">See your appointments</Link>
         </Card>
       </Page>
     );
   }
 
   return (
-    <Page title="Book an appointment" intro="Choose a service, then a time that suits you.">
-      <Card title="1. Service">
+    <Page title="Book an appointment" intro="Choose one or more services, then a time that suits you.">
+      <Card title="1. Services">
         {services.length === 0 && <p>Online booking opens soon.</p>}
-        {categories.map((category) => (
-        <fieldset key={category} className="mb-6 last:mb-0">
-        {category && <legend className="mb-3 text-mute">{category}</legend>}
-        <div className="grid gap-3 sm:grid-cols-2">
-          {services.filter((s) => s.category === category).map((s) => (
-            <label
-              key={s.id}
-              className={`flex gap-3 border p-4 cursor-pointer ${
-                s.slug === slug ? 'border-lacquer bg-powder-light' : 'border-line hover:border-plum'
-              }`}
-            >
-              <input
-                type="radio"
-                name="service"
-                className="mt-1 accent-lacquer"
-                checked={s.slug === slug}
-                onChange={() => {
-                  setSlug(s.slug);
-                  pickSlot(null);
-                }}
-              />
-              <span>
-                <span className="block font-medium">{s.name}</span>
-                {s.description && <span className="block text-sm text-mute">{s.description}</span>}
-                <span className="block text-sm mt-1">
-                  {money(s.price_cents, currency)} · {duration(s.duration_min)}
-                </span>
-              </span>
-            </label>
-          ))}
-        </div>
-        </fieldset>
-        ))}
+        {[...categories, null].map((c) => {
+          const inside = services.filter((s) =>
+            c ? s.category_slug === c.slug : !categories.some((o) => o.slug === s.category_slug)
+          );
+          if (!inside.length) return null;
+          const count = inside.filter((s) => slugs.includes(s.slug)).length;
+          return (
+            // Long menus stay short: only categories with a choice start open.
+            <details key={c?.slug ?? 'other'} open={count > 0 || services.length <= 12} className="border-t border-line first-of-type:border-t-0">
+              <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-4 py-3">
+                <span className="font-display text-xl">{c?.name ?? 'More services'}</span>
+                <span className="text-sm text-mute">{count ? `${count} chosen` : `${inside.length} to choose from`}</span>
+              </summary>
+              <div className="grid gap-3 pb-5 sm:grid-cols-2">
+                {inside.map((s) => (
+                  <label
+                    key={s.id}
+                    className={`flex cursor-pointer gap-3 border p-4 ${
+                      slugs.includes(s.slug) ? 'border-lacquer bg-powder-light' : 'border-line hover:border-plum'
+                    }`}
+                  >
+                    <input type="checkbox" className="mt-1 self-start accent-lacquer" checked={slugs.includes(s.slug)} onChange={() => toggle(s.slug)} />
+                    <span>
+                      <span className="block font-medium">
+                        {s.name}
+                        {s.audience !== 'everyone' && <span className="text-mute">, {s.audience}</span>}
+                      </span>
+                      {s.description && <span className="block text-sm text-mute">{s.description}</span>}
+                      <span className="mt-1 block text-sm">
+                        {s.price_from && 'from '}{money(s.price_cents, currency)} · {duration(s.duration_min)}
+                      </span>
+                    </span>
+                  </label>
+                ))}
+              </div>
+            </details>
+          );
+        })}
       </Card>
 
-      {service && (
-        <Card title="2. Day and time">
-          <SlotPicker
-            serviceSlug={slug}
-            calendar={calendar}
-            day={day}
-            slot={startsAt}
-            refresh={refresh}
-            onDay={setDay}
-            onSlot={pickSlot}
-          />
-        </Card>
+      {chosen.length > 0 && able.length === 0 && (
+        <Notice>
+          Nobody can do all of these in one visit. Please book them separately{calendar.settings.phone && ` or call ${calendar.settings.phone}`}.
+        </Notice>
+      )}
+
+      {chosen.length > 0 && able.length > 0 && (
+        <>
+          <Card title="2. Who with">
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Who with">
+              {[{ id: '', name: 'Anyone', title: 'Most free times' }, ...able].map((m) => (
+                <button
+                  key={m.id}
+                  type="button"
+                  aria-pressed={m.id === (person?.id ?? '')}
+                  onClick={() => {
+                    setStaffId(m.id);
+                    pickSlot(null);
+                  }}
+                  className={`border px-4 py-2 text-left ${
+                    m.id === (person?.id ?? '') ? 'border-lacquer bg-lacquer text-white' : 'border-plum/30 hover:border-lacquer'
+                  }`}
+                >
+                  <span className="block font-medium">{m.name}</span>
+                  {m.title && <span className="block text-sm">{m.title}</span>}
+                </button>
+              ))}
+            </div>
+          </Card>
+          <Card title="3. Day and time">
+            <SlotPicker
+              load={(d) => getSlots(slugs, d, person?.id ?? null)}
+              loadKey={`${slugs.join()}/${person?.id ?? ''}/${refresh}`}
+              calendar={calendar}
+              day={day}
+              slot={startsAt}
+              onDay={setDay}
+              onSlot={pickSlot}
+              full={
+                <Button
+                  variant="secondary"
+                  disabled={busy}
+                  onClick={() => (user ? run(() => joinWaitlist(slugs, day, person ? `With ${person.name}` : ''), 'waiting') : goToLogin())}
+                >
+                  {user ? 'Join the waitlist for this day' : 'Log in to join the waitlist'}
+                </Button>
+              }
+            />
+          </Card>
+        </>
       )}
 
       <Notice>{error}</Notice>
 
-      {service && startsAt && (
-        <Card title="3. Confirm">
-          <p className="font-medium">{service.name}</p>
+      {chosen.length > 0 && able.length > 0 && startsAt && (
+        <Card title="4. Confirm">
+          <p className="font-medium">{chosen.map((s) => s.name).join(' + ')}</p>
           <p>
-            {dateIn(startsAt, timezone)} at {timeIn(startsAt, timezone)}, {duration(service.duration_min)}
+            {dateIn(startsAt, timezone)} at {timeIn(startsAt, timezone)}, {duration(minutes)}{person && `, with ${person.name}`}
           </p>
           {price !== null && (
             <p>
-              {price < service.price_cents && (
-                <s className="text-mute mr-2">{money(service.price_cents, currency)}</s>
-              )}
-              {money(price, currency)}
+              {price < fullPrice && <s className="mr-2 text-mute">{money(fullPrice, currency)}</s>}
+              {from}{money(price, currency)}, paid at the salon
             </p>
           )}
+          {policy && <p className="mt-3 whitespace-pre-wrap text-sm text-mute">{policy}</p>}
           {user && (
             <div className="mt-4">
               <Field label="Anything we should know? (optional)">
-                <textarea
-                  className="field"
-                  rows={3}
-                  maxLength={500}
-                  value={notes}
-                  onChange={(e) => setNotes(e.target.value)}
-                />
+                <textarea className="field" rows={3} maxLength={500} value={notes} onChange={(e) => setNotes(e.target.value)} />
               </Field>
             </div>
           )}
-          <Button className="mt-4" disabled={busy} onClick={confirm}>
+          <Button
+            className="mt-4"
+            disabled={busy}
+            onClick={() => (user ? run(() => book(slugs, startsAt, person?.id ?? null, notes.trim()), 'booked') : goToLogin())}
+          >
             {user ? (busy ? 'Booking…' : 'Confirm booking') : 'Log in to confirm'}
           </Button>
         </Card>

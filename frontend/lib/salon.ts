@@ -1,13 +1,26 @@
 import { supabase } from './supabase';
 
+export interface Category {
+  slug: string;
+  name: string;
+  intro: string;
+  image_url: string;
+  sort_order: number;
+  active: boolean;
+}
+
 export interface Service {
   id: string;
   slug: string;
   name: string;
   description: string;
-  category: string;
+  category_slug: string | null;
+  audience: 'everyone' | 'women' | 'men';
   price_cents: number;
+  price_from: boolean;
   duration_min: number;
+  buffer_min: number;
+  image_url: string;
   active: boolean;
   sort_order: number;
 }
@@ -15,10 +28,15 @@ export interface Service {
 export interface Settings {
   timezone: string;
   currency: string;
-  capacity: number;
   slot_step_min: number;
   min_notice_min: number;
   max_days_ahead: number;
+  cancel_notice_hours: number;
+  phone: string;
+  email: string;
+  address: string;
+  policy: string;
+  reminder_text: string;
 }
 
 export interface BusinessHours {
@@ -33,17 +51,32 @@ export interface Closure {
   reason: string;
 }
 
-export interface Offer {
+export interface StaffMember {
   id: string;
+  name: string;
   title: string;
-  description: string;
-  discount_percent: number;
-  starts_on: string;
-  ends_on: string;
+  bio: string;
+  photo_url: string;
+  color: string;
+  online: boolean;
   active: boolean;
+  sort_order: number;
 }
 
-export type AppointmentStatus = 'booked' | 'completed' | 'cancelled' | 'no_show';
+export interface StaffService {
+  staff_id: string;
+  service_id: string;
+}
+
+export type AppointmentStatus = 'booked' | 'arrived' | 'completed' | 'cancelled' | 'no_show';
+
+export interface AppointmentItem {
+  service_id: string | null;
+  name: string;
+  price_cents: number;
+  duration_min: number;
+  position: number;
+}
 
 export interface Appointment {
   id: string;
@@ -52,20 +85,15 @@ export interface Appointment {
   status: AppointmentStatus;
   price_cents: number;
   notes: string;
-  service: { slug: string; name: string };
+  items: AppointmentItem[];
+  staff: { id: string; name: string } | null;
 }
 
-export interface StaffAppointment extends Appointment {
-  customer: { full_name: string; email: string; phone: string };
-}
-
-export interface Customer {
+export interface WaitlistEntry {
   id: string;
-  email: string;
-  full_name: string;
-  phone: string;
-  role: 'user' | 'admin';
-  created_at: string;
+  day: string;
+  wants: string;
+  note: string;
 }
 
 export interface Slot {
@@ -73,19 +101,19 @@ export interface Slot {
   price_cents: number;
 }
 
-export interface Stats {
-  today: number;
-  upcoming: number;
-  customers: number;
-  month_revenue_cents: number;
+/** An error the database reported, with its code. */
+export class SalonError extends Error {
+  constructor(message: string, readonly code: string) {
+    super(message);
+  }
 }
 
 /** Unwraps a Supabase answer, turning an error into an exception. */
 export async function must<T>(
-  query: PromiseLike<{ data: T | null; error: { message: string } | null }>
+  query: PromiseLike<{ data: T | null; error: { message: string; code?: string } | null }>
 ): Promise<T> {
   const { data, error } = await query;
-  if (error) throw new Error(error.message);
+  if (error) throw new SalonError(error.message, error.code ?? '');
   return data as T;
 }
 
@@ -106,74 +134,70 @@ export const getHours = () =>
 export const getClosures = () =>
   must<Closure[]>(supabase().from('closures').select('*').order('day'));
 
-export const getOffers = () =>
-  must<Offer[]>(supabase().from('offers').select('*').order('starts_on', { ascending: false }));
-
 export const getServices = () =>
   must<Service[]>(supabase().from('services').select('*').order('sort_order').order('name'));
 
-export const getSlots = (serviceSlug: string, day: string) =>
+export const getCategories = () =>
+  must<Category[]>(supabase().from('service_categories').select('*').order('sort_order').order('name'));
+
+export const getStaff = () =>
+  must<StaffMember[]>(supabase().from('staff_members').select('*').order('sort_order').order('name'));
+
+export const getStaffServices = () => must<StaffService[]>(supabase().from('staff_services').select('*'));
+
+export const getSlots = (serviceSlugs: string[], day: string, staffId: string | null) =>
   must<Slot[]>(
-    supabase().rpc('get_available_slots', { p_service_slug: serviceSlug, p_day: day })
+    supabase().rpc('get_available_slots', { p_service_slugs: serviceSlugs, p_day: day, p_staff: staffId })
   );
 
-export const book = (serviceSlug: string, startsAt: string, notes: string) =>
+export const book = (serviceSlugs: string[], startsAt: string, staffId: string | null, notes: string) =>
   must(
     supabase().rpc('book_appointment', {
-      p_service_slug: serviceSlug,
+      p_service_slugs: serviceSlugs,
       p_starts_at: startsAt,
+      p_staff: staffId,
       p_notes: notes,
     })
   );
+
+export const joinWaitlist = (serviceSlugs: string[], day: string, note: string) =>
+  must(supabase().rpc('join_waitlist', { p_service_slugs: serviceSlugs, p_day: day, p_note: note }));
+
+export const getRescheduleSlots = (id: string, day: string) =>
+  must<Slot[]>(supabase().rpc('get_reschedule_slots', { p_id: id, p_day: day }));
 
 export const reschedule = (id: string, startsAt: string) =>
   must(supabase().rpc('reschedule_appointment', { p_id: id, p_starts_at: startsAt }));
 
 export const cancel = (id: string) => must(supabase().rpc('cancel_appointment', { p_id: id }));
 
-const APPOINTMENT = 'id, starts_at, ends_at, status, price_cents, notes, service:services(slug, name)';
+export const APPOINTMENT_FIELDS =
+  'id, starts_at, ends_at, status, price_cents, notes, ' +
+  'items:appointment_items(service_id, name, price_cents, duration_min, position), staff:staff_members(id, name)';
 
-// Staff may read everyone's appointments, so their own dashboard filters by customer.
+export const serviceNames = (appointment: { items: AppointmentItem[] }) =>
+  [...appointment.items].sort((a, b) => a.position - b.position).map((i) => i.name).join(' + ') || 'Appointment';
+
+// The owner may read everyone's visits, so this filters by the person logged in.
 export const getMyAppointments = (userId: string) =>
   must(
     supabase()
       .from('appointments')
-      .select(APPOINTMENT)
-      .eq('customer_id', userId)
+      .select(`${APPOINTMENT_FIELDS}, client:clients!inner(user_id)`)
+      .eq('client.user_id', userId)
       .order('starts_at', { ascending: false })
       .limit(100)
       .returns<Appointment[]>()
   );
 
-export const getStaffAppointments = (from: string, to: string) =>
+export const getMyWaitlist = (userId: string, today: string) =>
   must(
     supabase()
-      .from('appointments')
-      .select(`${APPOINTMENT}, customer:profiles(full_name, email, phone)`)
-      .gte('starts_at', from)
-      .lt('starts_at', to)
-      .order('starts_at')
-      .returns<StaffAppointment[]>()
+      .from('waitlist')
+      .select('id, day, wants, note, client:clients!inner(user_id)')
+      .eq('client.user_id', userId)
+      .eq('done', false)
+      .gte('day', today)
+      .order('day')
+      .returns<WaitlistEntry[]>()
   );
-
-export const setAppointmentStatus = (id: string, status: AppointmentStatus) =>
-  must(supabase().rpc('admin_set_appointment_status', { p_id: id, p_status: status }));
-
-export const getStats = () => must<Stats>(supabase().rpc('admin_stats'));
-
-export const searchCustomers = (search: string) => {
-  // These characters have a meaning in the filter syntax.
-  const term = search.replace(/[%_,()"\\*]/g, ' ').trim();
-  let query = supabase()
-    .from('profiles')
-    .select('*')
-    .order('created_at', { ascending: false })
-    .limit(100);
-  if (term) {
-    query = query.or(`full_name.ilike.%${term}%,email.ilike.%${term}%,phone.ilike.%${term}%`);
-  }
-  return must<Customer[]>(query);
-};
-
-export const setUserRole = (id: string, role: Customer['role']) =>
-  must(supabase().rpc('admin_set_user_role', { p_user: id, p_role: role }));

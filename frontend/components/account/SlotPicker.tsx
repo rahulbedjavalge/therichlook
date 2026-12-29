@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Input, Notice } from './ui';
-import { addDays, dayIn, timeIn, weekdayOf } from '@/lib/format';
-import { errorText, getSlots, type BusinessHours, type Closure, type Settings, type Slot } from '@/lib/salon';
+import { addDays, dayIn, shortDay, timeIn, weekdayOf } from '@/lib/format';
+import { errorText, type BusinessHours, type Closure, type Settings, type Slot } from '@/lib/salon';
 
 export interface Calendar {
   settings: Settings;
@@ -16,13 +16,15 @@ const chip = (selected: boolean) =>
     selected ? 'border-lacquer bg-lacquer text-white' : 'border-plum/30 bg-white hover:border-lacquer'
   }`;
 
-export default function SlotPicker({ serviceSlug, calendar, day, slot, refresh = 0, onDay, onSlot }: {
-  serviceSlug: string;
+export default function SlotPicker({ load, loadKey, calendar, day, slot, full, onDay, onSlot }: {
+  load: (day: string) => Promise<Slot[]>;
+  /** Change this to load the times again. */
+  loadKey: string;
   calendar: Calendar;
   day: string;
   slot: string;
-  /** Change this to load the times again. */
-  refresh?: number;
+  /** Shown when an open day has no free times left. */
+  full?: ReactNode;
   onDay: (day: string) => void;
   onSlot: (slot: Slot | null) => void;
 }) {
@@ -45,7 +47,7 @@ export default function SlotPicker({ serviceSlug, calendar, day, slot, refresh =
     let current = true;
     setSlots(null);
     setError('');
-    getSlots(serviceSlug, day)
+    load(day)
       .then((loaded) => {
         if (!current) return;
         setSlots(loaded);
@@ -56,9 +58,9 @@ export default function SlotPicker({ serviceSlug, calendar, day, slot, refresh =
     return () => {
       current = false;
     };
-    // Only a new day or service needs new times, not a new choice of time.
+    // Only a new day or key needs new times, not a new choice of time.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [serviceSlug, day, refresh]);
+  }, [loadKey, day]);
 
   const pickDay = (value: string) => {
     onSlot(null);
@@ -71,8 +73,7 @@ export default function SlotPicker({ serviceSlug, calendar, day, slot, refresh =
         <div className="flex flex-wrap gap-2" role="group" aria-label="Day">
           {soon.map((d) => (
             <button key={d} type="button" aria-pressed={d === day} onClick={() => pickDay(d)} className={chip(d === day)}>
-              {new Intl.DateTimeFormat('en-GB', { timeZone: 'UTC', weekday: 'short', day: 'numeric', month: 'short' })
-                .format(new Date(`${d}T00:00:00Z`))}
+              {shortDay(d)}
             </button>
           ))}
         </div>
@@ -94,9 +95,12 @@ export default function SlotPicker({ serviceSlug, calendar, day, slot, refresh =
         <div>
           {slots === null && <p className="text-mute">Loading free times…</p>}
           {slots?.length === 0 && (
-            <p className="text-mute">
-              {isOpen(day) ? 'No free times on this day. Please try another.' : 'We are closed on this day.'}
-            </p>
+            <div className="space-y-4">
+              <p className="text-mute">
+                {isOpen(day) ? 'No free times on this day. Please try another.' : 'We are closed on this day.'}
+              </p>
+              {isOpen(day) && full}
+            </div>
           )}
           {!!slots?.length && (
             <div className="grid grid-cols-3 sm:grid-cols-6 gap-2" role="group" aria-label="Time">
