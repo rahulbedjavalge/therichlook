@@ -1,131 +1,152 @@
-'use client';
-
+import Image from 'next/image';
 import Link from 'next/link';
-import { useAuth } from '@/contexts/auth';
+import PageShell from '@/components/site/PageShell';
+import Hours from '@/components/site/Hours';
+import { bookingHref, categories, formatDuration, formatPrice, looks, salon, services } from '@/content/site';
+
+const pick = <T extends { slug: string }>(list: T[], slugs: string[]) =>
+  slugs.map((s) => list.find((i) => i.slug === s)).filter((i): i is T => Boolean(i));
 
 export default function Home() {
-  const { user } = useAuth();
+  const [lead, ...rest] = pick(looks, ['raven-waves', 'rose-melt', 'pearl-blonde', 'chestnut-chignon', 'lacquer-set']);
+  const menu = pick(services, ['haircut-styling', 'blow-dry', 'balayage', 'gloss', 'manicure', 'facial']);
 
   return (
-    <main className="min-h-screen">
-      {/* Navigation */}
-      <nav className="sticky top-0 z-50 bg-white shadow-sm">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-16">
-            <div className="flex items-center">
-              <h1 className="text-2xl font-bold text-amber-600">The Rich Look</h1>
-            </div>
-            <div className="flex items-center gap-4">
-              <Link href="/services" className="text-gray-700 hover:text-amber-600">
-                Services
-              </Link>
-              <Link href="/about" className="text-gray-700 hover:text-amber-600">
-                About
-              </Link>
-              {user ? (
-                <>
-                  <Link href="/dashboard" className="text-gray-700 hover:text-amber-600">
-                    Dashboard
-                  </Link>
-                  {user.role === 'admin' && (
-                    <Link href="/admin" className="text-gray-700 hover:text-amber-600 font-semibold">
-                      Admin
-                    </Link>
-                  )}
-                  <Link href="/logout" className="btn-primary text-sm">
-                    Logout
-                  </Link>
-                </>
-              ) : (
-                <>
-                  <Link href="/login" className="text-gray-700 hover:text-amber-600">
-                    Login
-                  </Link>
-                  <Link href="/signup" className="btn-primary text-sm">
-                    Sign Up
-                  </Link>
-                </>
-              )}
-            </div>
-          </div>
-        </div>
-      </nav>
-
-      {/* Hero with Video Background */}
-      <section className="relative h-screen flex items-center justify-center overflow-hidden">
-        {/* Video Background */}
-        <div className="absolute inset-0 w-full h-full">
-          <div className="absolute inset-0 bg-gradient-to-r from-black/60 to-black/30 z-10" />
-          <video
-            autoPlay
-            loop
-            muted
-            playsInline
-            className="w-full h-full object-cover"
-          >
-            <source
-              src="https://commondatastorage.googleapis.com/gtv-videos-library/sample/BigBuckBunny.mp4"
-              type="video/mp4"
-            />
-            Your browser does not support the video tag.
-          </video>
-        </div>
-
-        {/* Content */}
-        <div className="relative z-20 text-center px-4">
-          <h2 className="text-5xl md:text-6xl font-bold text-white mb-6">
-            Welcome to The Rich Look Saloon
-          </h2>
-          <p className="text-xl md:text-2xl text-gray-100 mb-8 max-w-2xl mx-auto">
-            Experience premium beauty services with expert stylists and a luxurious atmosphere
+    <PageShell overlay>
+      <section className="on-dark relative isolate flex min-h-[720px] items-end overflow-hidden bg-plum text-white sm:h-[92svh] sm:max-h-[980px] lg:items-center">
+        <Image
+          src="/images/studies/hero.webp"
+          alt="Long chestnut waves turning copper at the ends"
+          fill
+          priority
+          sizes="100vw"
+          className="-z-20 object-cover object-[72%_0] lg:object-right"
+        />
+        <div className="absolute inset-x-0 bottom-0 -z-10 h-[78%] bg-gradient-to-t from-plum via-plum/85 via-50% to-transparent lg:hidden" />
+        <div className="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-plum/80 to-transparent" />
+        <div className="wrap pb-14 pt-72 sm:pb-20 lg:py-0">
+          <h1 className="max-w-[11ch] font-display text-5xl leading-[1.02] tracking-[-0.015em] sm:text-7xl xl:text-[5.5rem]">
+            Beautiful hair, every ordinary day
+          </h1>
+          <p className="mt-6 max-w-md text-lg leading-relaxed text-powder">
+            Cuts, colour, nails and skin care at The Rich Look Saloon, with time set aside just for you.
           </p>
-          <Link href={user ? '/booking' : '/signup'} className="btn-primary inline-block text-lg">
-            Book Your Appointment Now
-          </Link>
-        </div>
-      </section>
-
-      {/* Services Preview */}
-      <section className="py-16 bg-gray-50">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <h3 className="text-4xl font-bold text-center mb-12">Our Services</h3>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-            {['Haircut & Styling', 'Spa & Massage', 'Nail Art'].map((service) => (
-              <div key={service} className="bg-white p-8 rounded-lg shadow hover:shadow-lg transition-shadow">
-                <h4 className="text-2xl font-semibold text-amber-600 mb-4">{service}</h4>
-                <p className="text-gray-600 mb-6">Experience our professional and personalized service</p>
-                <Link
-                  href={user ? '/booking' : '/signup'}
-                  className="text-amber-600 hover:text-amber-700 font-semibold"
-                >
-                  Learn More →
-                </Link>
-              </div>
-            ))}
+          <div className="mt-9 flex flex-wrap gap-3">
+            <Link href="/booking" className="btn-light">
+              Book an appointment
+            </Link>
+            <Link
+              href="/portfolio"
+              className="inline-flex min-h-[48px] items-center border border-white/50 px-7 py-3 font-medium transition-colors hover:border-white hover:bg-white/10"
+            >
+              See our work
+            </Link>
           </div>
         </div>
       </section>
 
-      {/* CTA Section */}
-      <section className="py-16 bg-amber-600 text-white">
-        <div className="max-w-4xl mx-auto text-center px-4">
-          <h3 className="text-4xl font-bold mb-6">Ready to Shine?</h3>
-          <p className="text-lg mb-8">Book your ideal beauty appointment today and let our experts transform your look</p>
-          <Link
-            href={user ? '/booking' : '/signup'}
-            className="inline-block px-8 py-4 bg-white text-amber-600 font-bold rounded-lg hover:bg-gray-100 transition-colors"
-          >
-            Get Started
-          </Link>
+      <section className="section">
+        <div className="wrap">
+          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
+            <h2 className="title-lg max-w-[16ch]">What would you like done?</h2>
+            <Link href="/services" className="link py-2">
+              All services and prices
+            </Link>
+          </div>
+          <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:mt-14 sm:gap-x-6 lg:grid-cols-4">
+            {categories.map((c) => {
+              const from = Math.min(...services.filter((s) => s.category === c.id).map((s) => s.price));
+              return (
+                <li key={c.id}>
+                  <Link href={`/services#${c.id}`} className="group block">
+                    <div className="relative aspect-[3/4] overflow-hidden bg-powder">
+                      <Image
+                        src={c.image}
+                        alt=""
+                        fill
+                        sizes="(min-width: 1024px) 25vw, 50vw"
+                        className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
+                      />
+                    </div>
+                    <h3 className="mt-5 text-2xl leading-tight group-hover:text-lacquer sm:text-[1.75rem]">{c.name}</h3>
+                    <p className="mt-1 text-mute">From {formatPrice(from)}</p>
+                  </Link>
+                </li>
+              );
+            })}
+          </ul>
         </div>
       </section>
 
-      {/* Footer */}
-      <footer className="bg-gray-900 text-gray-300 py-8">
-        <div className="max-w-7xl mx-auto px-4 text-center">
-          <p>&copy; 2026 The Rich Look Saloon. All rights reserved.</p>
+      <section className="on-dark bg-plum text-white">
+        <div className="grid lg:grid-cols-2">
+          <Link href="/portfolio" className="group relative block min-h-[420px] overflow-hidden sm:min-h-[560px]">
+            <Image src={lead.image} alt={lead.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
+          </Link>
+          <div className="flex flex-col justify-between gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:px-14">
+            <div>
+              <h2 className="title-lg max-w-[14ch]">Shades and shapes from the chair</h2>
+              <p className="mt-5 max-w-md text-lg text-powder">
+                Find a look you like in the portfolio and bring it with you. We&rsquo;ll adapt it to your hair.
+              </p>
+              <Link href="/portfolio" className="btn-light mt-8">
+                Open the portfolio
+              </Link>
+            </div>
+            <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
+              {rest.map((l) => (
+                <li key={l.slug}>
+                  <div className="relative aspect-[4/5]">
+                    <Image src={l.image} alt={l.alt} fill sizes="(min-width: 640px) 20vw, 45vw" className="object-cover" />
+                  </div>
+                  <p className="mt-3 text-powder">{l.title}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
-      </footer>
-    </main>
+      </section>
+
+      <section className="section">
+        <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
+          <div>
+            <h2 className="title-lg max-w-[12ch]">Pick a time that suits you</h2>
+            <p className="lead mt-5 max-w-md">
+              Choose a service, see the free times and book. You can check or cancel a booking from your account.
+            </p>
+            <Link href="/booking" className="btn-primary mt-8">
+              Book an appointment
+            </Link>
+          </div>
+          <ul className="border-t border-line">
+            {menu.map((s) => (
+              <li key={s.slug} className="border-b border-line">
+                <Link href={bookingHref(s.slug)} className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 py-5">
+                  <span className="font-display text-2xl group-hover:text-lacquer">{s.name}</span>
+                  <span className="text-right text-xl tabular-nums">{formatPrice(s.price)}</span>
+                  <span className="text-mute">{s.description}</span>
+                  <span className="text-right text-mute">{formatDuration(s.durationMinutes)}</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </section>
+
+      <section className="bg-powder">
+        <div className="wrap grid gap-10 py-16 sm:py-20 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr] lg:gap-16">
+          <h2 className="title-lg md:col-span-2 lg:col-span-1">Come and see us</h2>
+          <address className="text-lg not-italic">
+            {salon.address.map((l) => (
+              <p key={l}>{l}</p>
+            ))}
+            <a href={salon.phoneHref} className="link mt-3 inline-block py-1">
+              {salon.phone}
+            </a>
+          </address>
+          <Hours className="content-start text-lg" />
+        </div>
+      </section>
+    </PageShell>
   );
 }

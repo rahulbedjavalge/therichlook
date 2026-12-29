@@ -117,9 +117,9 @@ export const looks: {
   { slug: 'copper-gloss', title: 'Copper gloss', kind: 'Colour', note: 'A single warm shade, sealed for shine.', service: 'full-colour', image: '/images/studies/copper.webp', alt: 'Long, glossy copper hair' },
   { slug: 'blunt-bob', title: 'Blunt bob', kind: 'Cut', note: 'One clean line, made to swing.', service: 'haircut-styling', image: '/images/studies/bob.webp', alt: 'A sleek, dark, bluntly cut bob' },
   { slug: 'rose-melt', title: 'Rose melt', kind: 'Colour', note: 'Berry at the top, blush at the tips.', service: 'balayage', image: '/images/studies/rose.webp', alt: 'Waves fading from berry to pale pink' },
-  { slug: 'lacquer-set', title: 'Lacquer set', kind: 'Nails', note: 'Five high-shine shades, one almond shape.', service: 'nail-art', image: '/images/studies/nails.webp', alt: 'Five nails in red, wine, pink, terracotta and near-black polish' },
-  { slug: 'chestnut-chignon', title: 'Chestnut chignon', kind: 'Styling', note: 'Coiled low and pinned to last the evening.', service: 'occasion-hair', image: '/images/studies/chignon.webp', alt: 'Chestnut hair coiled into a low bun' },
   { slug: 'pearl-blonde', title: 'Pearl blonde', kind: 'Colour', note: 'Pale and creamy, never brassy.', service: 'gloss', image: '/images/studies/platinum.webp', alt: 'Long pale blonde waves against dark plum' },
+  { slug: 'chestnut-chignon', title: 'Chestnut chignon', kind: 'Styling', note: 'Coiled low and pinned to last the evening.', service: 'occasion-hair', image: '/images/studies/chignon.webp', alt: 'Chestnut hair coiled into a low bun' },
+  { slug: 'lacquer-set', title: 'Lacquer set', kind: 'Nails', note: 'Five high-shine shades, one almond shape.', service: 'nail-art', image: '/images/studies/nails.webp', alt: 'Five nails in red, wine, pink, terracotta and near-black polish' },
 ];
 
 export const formatPrice = (price: number, code: string = currency) =>
