@@ -28,7 +28,7 @@ function MemberDialog({ member, commission, onClose, onSaved }: {
     const form = new FormData(e.currentTarget);
     const values = {
       name: text(form, 'name'), title: text(form, 'title'), bio: text(form, 'bio'), photo_url: text(form, 'photo'),
-      color: text(form, 'color'), online: checked(form, 'online'), active: checked(form, 'active'),
+      color: text(form, 'color'), online: checked(form, 'online'), on_site: checked(form, 'on_site'), active: checked(form, 'active'),
       sort_order: number(form, 'sort'),
     };
     const does = form.getAll('service').map(String);
@@ -128,6 +128,7 @@ function MemberDialog({ member, commission, onClose, onSaved }: {
         <Field label="About"><textarea name="bio" rows={3} className="field" defaultValue={member?.bio} /></Field>
         <ImageField name="photo" label="Photo" value={member?.photo_url} />
         <Check name="online" label="Customers can book them online" defaultChecked={member?.online ?? true} />
+        <Check name="on_site" label="Shown on the About page" defaultChecked={member?.on_site ?? true} />
         <Check name="active" label="Works here now" hint="Switch off when someone leaves. Their past visits stay." defaultChecked={member?.active ?? true} />
         <Notice>{error}</Notice>
         <div className="flex flex-wrap gap-2">

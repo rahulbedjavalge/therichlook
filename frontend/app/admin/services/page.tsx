@@ -21,7 +21,7 @@ function ServiceDialog({ service, onClose }: { service?: Service; onClose: () =>
     const form = new FormData(e.currentTarget);
     const values = {
       name: text(form, 'name'),
-      category_slug: text(form, 'category') || null,
+      category_slug: text(form, 'category'),
       audience: text(form, 'audience'),
       description: text(form, 'description'),
       price_cents: cents(form, 'price'),
@@ -68,9 +68,9 @@ function ServiceDialog({ service, onClose }: { service?: Service; onClose: () =>
       <form onSubmit={save} className="space-y-5">
         <Field label="Name"><Input name="name" required maxLength={120} defaultValue={service?.name} /></Field>
         <div className="grid gap-4 sm:grid-cols-2">
-          <Field label="Category">
-            <select name="category" className="field" defaultValue={service?.category_slug ?? ''}>
-              <option value="">None</option>
+          <Field label="Category" hint={categories.length ? undefined : 'Add a category first.'}>
+            <select name="category" required className="field" defaultValue={service?.category_slug ?? ''}>
+              <option value="">Choose one</option>
               {categories.map((c) => <option key={c.slug} value={c.slug}>{c.name}</option>)}
             </select>
           </Field>
@@ -160,13 +160,13 @@ function CategoryDialog({ category, onClose }: { category?: Category; onClose: (
         <Field label="Position in the list" hint="Lower comes first.">
           <Input name="sort" type="number" required defaultValue={category?.sort_order ?? nextOrder(categories)} />
         </Field>
-        <Check name="active" label="On the website" defaultChecked={category?.active ?? true} />
+        <Check name="active" label="On the website" hint="Switching this off hides its services too." defaultChecked={category?.active ?? true} />
         <Notice>{error}</Notice>
         <div className="flex flex-wrap gap-2">
           <Button type="submit" disabled={busy}>Save</Button>
           {category && (
             <ConfirmButton
-              question={count ? `Delete it? Its ${count} services stay, without a category.` : 'Delete this category?'}
+              question={count ? `Delete it? Its ${count} services leave the website until you give them another category.` : 'Delete this category?'}
               yes="Delete"
               disabled={busy}
               onConfirm={async () => {
@@ -222,7 +222,10 @@ export default function ServicesPage() {
                         {s.buffer_min > 0 && `, then ${s.buffer_min} min clean-up`}
                         {s.audience !== 'everyone' && `, ${AUDIENCE[s.audience].toLowerCase()}`}
                       </span>
-                      {s.active && !staffServices.some((x) => x.service_id === s.id && active.has(x.staff_id)) && (
+                      {s.active && !c?.active && (
+                        <span className="block text-sm text-lacquer">Not on the website, because {c ? 'this category is hidden' : 'it has no category'}</span>
+                      )}
+                      {s.active && c?.active && !staffServices.some((x) => x.service_id === s.id && active.has(x.staff_id)) && (
                         <span className="block text-sm text-lacquer">Nobody does this yet, so it can’t be booked online</span>
                       )}
                     </span>

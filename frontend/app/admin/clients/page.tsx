@@ -145,7 +145,7 @@ function ClientRecord({ id }: { id: string }) {
         <Stat label="Client since" value={<span className="text-xl">{day(client.created_at)}</span>} hint={client.user_id ? 'Has an online account' : 'No online account'} />
       </Stats>
 
-      <div className="grid items-start gap-6 xl:grid-cols-2">
+      <div className="grid items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0">
         <Panel title="Details">
           <form key={id} onSubmit={save} className="space-y-4">
             <div className="grid gap-4 sm:grid-cols-2">

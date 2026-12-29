@@ -120,7 +120,7 @@ export interface TeamMember {
 
 /** Empty until the owner adds people. */
 export async function getTeam(): Promise<TeamMember[]> {
-  const data = await rows('staff_members', 'select=*&active=is.true&order=sort_order,name');
+  const data = await rows('staff_members', 'select=*&active=is.true&on_site=is.true&order=sort_order,name');
   return (data ?? []).map((m) => ({
     id: String(m.id),
     name: m.name,

@@ -60,6 +60,8 @@ create table public.staff_members (
   photo_url text not null default '',
   color text not null default '#b3123a' check (color ~ '^#[0-9a-f]{6}$'),
   online boolean not null default true,
+  -- Introduced on the About page.
+  on_site boolean not null default true,
   active boolean not null default true,
   sort_order integer not null default 0,
   created_at timestamptz not null default now()
@@ -98,9 +100,9 @@ create table public.time_off (
 create index time_off_staff_idx on public.time_off (staff_id, starts_at);
 
 -- SAMPLE team, so that booking works until the real names are in.
-insert into public.staff_members (name, title, color, sort_order) values
-  ('Stylist 1', 'Sample team member', '#b3123a', 10),
-  ('Stylist 2', 'Sample team member', '#3f6b63', 20);
+insert into public.staff_members (name, on_site, color, sort_order) values
+  ('Stylist 1', false, '#b3123a', 10),
+  ('Stylist 2', false, '#3f6b63', 20);
 insert into public.staff_hours (staff_id, weekday, starts, ends)
 select s.id, h.weekday, h.opens, h.closes
 from public.staff_members s cross join public.business_hours h where not h.closed;
@@ -668,7 +670,7 @@ end;
 $$;
 
 -- Creates a visit, or changes it when p_id is given. A conflict is reported with
--- code P0409, and the salon can repeat the call with p_force to book anyway.
+-- code PT409, and the salon can repeat the call with p_force to book anyway.
 create function public.admin_save_appointment(
   p_id uuid, p_client uuid, p_staff uuid, p_starts_at timestamptz, p_items jsonb, p_notes text, p_force boolean
 )
@@ -694,7 +696,7 @@ begin
   end if;
   problem := private.conflict(p_staff, p_starts_at, p_starts_at + make_interval(mins => minutes), buffer, p_id);
   if problem is not null and not p_force then
-    raise exception '%', problem using errcode = 'P0409';
+    raise exception '%', problem using errcode = 'PT409';
   end if;
 
   if p_id is null then
@@ -742,7 +744,7 @@ begin
   end if;
   problem := private.conflict(p_staff, p_starts_at, p_starts_at + (appt.ends_at - appt.starts_at), appt.buffer_min, p_id);
   if problem is not null and not p_force then
-    raise exception '%', problem using errcode = 'P0409';
+    raise exception '%', problem using errcode = 'PT409';
   end if;
   update public.appointments
   set staff_id = p_staff, starts_at = p_starts_at, ends_at = p_starts_at + (ends_at - starts_at),

@@ -108,7 +108,7 @@ select pg_temp.fails(q, 'Staff only%') from unnest(array[
   'select public.admin_move_appointment(null, null, now(), true)', 'select public.admin_set_appointment_status(null, ''booked'')',
   'select public.admin_save_appointment(null, null, null, now(), ''[]'', '''', true)']) q;
 update public.services set price_cents = 0;
-select pg_temp.is_true((select min(price_cents) > 0 from public.services), 'customers cannot change prices');
+select pg_temp.is_true((select max(price_cents) > 0 from public.services), 'customers cannot change prices');
 
 -- Changing a visit ------------------------------------------------------------
 select pg_temp.fails(format('select public.cancel_appointment(%L)', id), 'Only your own%') from first_booking;

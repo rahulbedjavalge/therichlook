@@ -87,7 +87,7 @@ export default function ReportsPage() {
             <Stat label="Coming back" value={percent(r.returning_clients, clients)} hint={`${r.new_clients} new, ${r.returning_clients} returning`} />
           </Stats>
           <Panel title="Revenue over time"><RevenueChart days={r.by_day} /></Panel>
-          <div className="grid items-start gap-6 xl:grid-cols-2">
+          <div className="grid items-start gap-6 xl:grid-cols-2 [&>*]:min-w-0">
             <Panel title="Services"><Table head={['Service', 'Sold', 'Revenue']} rows={services.map((i) => [i.name, i.quantity, price(i.cents)])} /></Panel>
             <Panel title="Team">
               <Table head={['Name', 'Payments', 'Revenue', 'Commission']} rows={r.by_staff.map((s) => [s.name, s.sales, price(s.cents), price(s.commission_cents)])} />

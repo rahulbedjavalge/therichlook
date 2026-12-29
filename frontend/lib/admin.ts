@@ -165,7 +165,7 @@ export interface Report {
 }
 
 /** The code the database uses when a visit clashes with something but may be forced. */
-export const CONFLICT = 'P0409';
+export const CONFLICT = 'PT409';
 
 const VISIT_FIELDS =
   `${APPOINTMENT_FIELDS}, staff_id, source, staff_chosen, reminded_at, ` +
@@ -251,7 +251,7 @@ export const searchClients = (search: string) =>
 
 export const getClient = async (id: string) => {
   const [client, card, notes, visits] = await Promise.all([
-    must<Client & { user_id: string | null }>(supabase().from('clients').select('*').eq('id', id).single()),
+    must<Client & { user_id: string | null; created_at: string }>(supabase().from('clients').select('*').eq('id', id).single()),
     must<ClientCard | null>(supabase().from('client_cards').select('*').eq('client_id', id).maybeSingle()),
     must<ClientNote[]>(
       supabase().from('client_notes').select('*').eq('client_id', id).order('created_at', { ascending: false })

@@ -21,9 +21,11 @@ function BookingForm() {
     const [services, categories, staff, staffServices, settings, hours, closures] = await Promise.all([
       getServices(), getCategories(), getStaff(), getStaffServices(), getSettings(), getHours(), getClosures(),
     ]);
+    const shown = categories.filter((c) => c.active);
     return {
-      services: services.filter((s) => s.active),
-      categories: categories.filter((c) => c.active),
+      // The same rule as the public menu: a service shows with its category.
+      services: services.filter((s) => s.active && shown.some((c) => c.slug === s.category_slug)),
+      categories: shown,
       staff: staff.filter((m) => m.active && m.online),
       staffServices,
       calendar: { settings, hours, closures },
@@ -113,17 +115,15 @@ function BookingForm() {
     <Page title="Book an appointment" intro="Choose one or more services, then a time that suits you.">
       <Card title="1. Services">
         {services.length === 0 && <p>Online booking opens soon.</p>}
-        {[...categories, null].map((c) => {
-          const inside = services.filter((s) =>
-            c ? s.category_slug === c.slug : !categories.some((o) => o.slug === s.category_slug)
-          );
+        {categories.map((c) => {
+          const inside = services.filter((s) => s.category_slug === c.slug);
           if (!inside.length) return null;
           const count = inside.filter((s) => slugs.includes(s.slug)).length;
           return (
             // Long menus stay short: only categories with a choice start open.
-            <details key={c?.slug ?? 'other'} open={count > 0 || services.length <= 12} className="border-t border-line first-of-type:border-t-0">
+            <details key={c.slug} open={count > 0 || services.length <= 12} className="border-t border-line first-of-type:border-t-0">
               <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-4 py-3">
-                <span className="font-display text-xl">{c?.name ?? 'More services'}</span>
+                <span className="font-display text-xl">{c.name}</span>
                 <span className="text-sm text-mute">{count ? `${count} chosen` : `${inside.length} to choose from`}</span>
               </summary>
               <div className="grid gap-3 pb-5 sm:grid-cols-2">
@@ -138,11 +138,11 @@ function BookingForm() {
                     <span>
                       <span className="block font-medium">
                         {s.name}
-                        {s.audience !== 'everyone' && <span className="text-mute">, {s.audience}</span>}
+                        {s.audience !== 'everyone' && !/\bwomen|\bmen/i.test(s.name) && <span className="text-mute">, {s.audience}</span>}
                       </span>
                       {s.description && <span className="block text-sm text-mute">{s.description}</span>}
                       <span className="mt-1 block text-sm">
-                        {s.price_from && 'from '}{money(s.price_cents, currency)} · {duration(s.duration_min)}
+                        {s.price_from && 'from '}{s.price_cents ? money(s.price_cents, currency) : 'Free'} · {duration(s.duration_min)}
                       </span>
                     </span>
                   </label>
@@ -216,7 +216,7 @@ function BookingForm() {
           {price !== null && (
             <p>
               {price < fullPrice && <s className="mr-2 text-mute">{money(fullPrice, currency)}</s>}
-              {from}{money(price, currency)}, paid at the salon
+              {price ? `${from}${money(price, currency)}, paid at the salon` : 'Free'}
             </p>
           )}
           {policy && <p className="mt-3 whitespace-pre-wrap text-sm text-mute">{policy}</p>}

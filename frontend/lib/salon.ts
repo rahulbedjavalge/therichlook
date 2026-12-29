@@ -59,6 +59,7 @@ export interface StaffMember {
   photo_url: string;
   color: string;
   online: boolean;
+  on_site: boolean;
   active: boolean;
   sort_order: number;
 }

@@ -67,7 +67,7 @@ export default function RevenueChart({ days }: { days: { day: string; cents: num
           ))}
         </div>
       </div>
-      <div className="ml-16 flex gap-[2px] pt-2 text-xs text-mute" aria-hidden="true">
+      <div className="ml-16 flex gap-[2px] overflow-hidden pt-2 text-xs text-mute" aria-hidden="true">
         {bars.map((b, i) => (
           <span key={b.key} className="relative h-4 flex-1">
             {i % every === 0 && <span className="absolute left-0 whitespace-nowrap">{b.label}</span>}
