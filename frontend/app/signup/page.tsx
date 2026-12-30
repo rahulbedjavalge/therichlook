@@ -1,94 +1,90 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/auth';
+import { Button, Field, Input, Loading, Notice, FormPage } from '@/components/account/ui';
+import { safeNext } from '@/lib/format';
+import { errorText } from '@/lib/salon';
 
-export default function SignupPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
+function SignupForm() {
+  const [form, setForm] = useState({ name: '', email: '', phone: '', password: '' });
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [confirmEmail, setConfirmEmail] = useState(false);
   const router = useRouter();
-  const { signup } = useAuth();
+  const next = safeNext(useSearchParams().get('next'));
+  const { user, signup } = useAuth();
+
+  useEffect(() => {
+    if (user) router.replace(next);
+  }, [user, next, router]);
+
+  const set = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement>) =>
+    setForm({ ...form, [key]: e.target.value });
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setLoading(true);
-
+    setBusy(true);
     try {
-      await signup(email, password, name);
-      router.push('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Signup failed');
-    } finally {
-      setLoading(false);
+      setConfirmEmail(await signup({ ...form, next }));
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
     }
   };
 
+  if (confirmEmail) {
+    return (
+      <FormPage title="Check your email">
+        <Notice tone="success">
+          We sent a link to {form.email}. Open it to confirm your account and carry on.
+        </Notice>
+      </FormPage>
+    );
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
-      <div className="w-full max-w-md bg-white rounded-lg shadow p-8">
-        <h1 className="text-3xl font-bold text-center mb-8 text-amber-600">Create Account</h1>
-
-        {error && <div className="mb-4 p-4 bg-red-100 text-red-700 rounded">{error}</div>}
-
+    <FormPage title="Create an account">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Full Name</label>
-            <input
-              type="text"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none"
-              placeholder="John Doe"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none"
-              placeholder="your@email.com"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
-            <input
+          <Notice>{error}</Notice>
+          <Field label="Full name">
+            <Input autoComplete="name" required maxLength={120} value={form.name} onChange={set('name')} />
+          </Field>
+          <Field label="Email">
+            <Input type="email" autoComplete="email" required value={form.email} onChange={set('email')} />
+          </Field>
+          <Field label="Phone" hint="So the salon can reach you about an appointment.">
+            <Input type="tel" autoComplete="tel" required maxLength={40} value={form.phone} onChange={set('phone')} />
+          </Field>
+          <Field label="Password" hint="At least 8 characters.">
+            <Input
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="new-password"
               required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none"
-              placeholder="••••••••"
+              minLength={8}
+              value={form.password}
+              onChange={set('password')}
             />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full btn-primary disabled:opacity-50"
-          >
-            {loading ? 'Creating account...' : 'Sign Up'}
-          </button>
+          </Field>
+          <Button type="submit" busy={busy} failed={!!error} className="w-full">
+            {busy ? 'Creating your account…' : 'Create account'}
+          </Button>
         </form>
-
-        <p className="text-center mt-6 text-gray-600">
+        <p className="mt-6 text-center">
           Already have an account?{' '}
-          <Link href="/login" className="text-amber-600 hover:text-amber-700 font-semibold">
-            Login
-          </Link>
+          <Link href={`/login?next=${encodeURIComponent(next)}`} className="link">Log in</Link>
         </p>
-      </div>
-    </div>
+    </FormPage>
+  );
+}
+
+export default function SignupPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <SignupForm />
+    </Suspense>
   );
 }
