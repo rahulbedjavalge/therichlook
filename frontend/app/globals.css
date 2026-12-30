@@ -3,17 +3,102 @@
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-padding-top: 6rem;
+  }
   body {
-    @apply bg-white text-gray-900;
+    @apply bg-white font-sans text-base leading-relaxed text-plum;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-normal;
+    text-wrap: balance;
+  }
+  :focus-visible {
+    outline: 2px solid theme('colors.lacquer.DEFAULT');
+    outline-offset: 3px;
+  }
+  .on-dark :focus-visible {
+    outline-color: #fff;
+  }
+  ::selection {
+    @apply bg-lacquer text-white;
   }
 }
 
 @layer components {
-  .btn-primary {
-    @apply px-6 py-3 bg-amber-600 text-white font-semibold rounded-lg hover:bg-amber-700 transition-colors;
+  .wrap {
+    @apply mx-auto w-full max-w-page px-5 sm:px-8 lg:px-12;
   }
-  
+  .section {
+    @apply py-16 sm:py-24 lg:py-28;
+  }
+
+  /* Headings */
+  .title-xl {
+    @apply font-display text-[2.75rem] leading-[1.04] tracking-[-0.015em] sm:text-6xl lg:text-7xl lg:leading-[1.02];
+  }
+  .title-lg {
+    @apply font-display text-4xl leading-[1.08] tracking-[-0.01em] sm:text-5xl;
+  }
+  .title-md {
+    @apply font-display text-2xl leading-snug sm:text-[1.75rem];
+  }
+  .lead {
+    @apply text-lg leading-relaxed text-mute sm:text-xl sm:leading-relaxed;
+  }
+
+  /* Buttons. Links that act as buttons use these too. */
+  .btn-primary,
+  .btn-secondary,
+  .btn-light {
+    @apply inline-flex min-h-[48px] items-center justify-center gap-2 px-7 py-3 text-base font-medium transition-colors disabled:cursor-not-allowed disabled:opacity-50;
+  }
+  .btn-primary {
+    @apply bg-lacquer text-white hover:bg-lacquer-dark;
+  }
   .btn-secondary {
-    @apply px-6 py-3 bg-gray-200 text-gray-900 font-semibold rounded-lg hover:bg-gray-300 transition-colors;
+    @apply border border-plum/30 text-plum hover:border-plum hover:bg-plum hover:text-white;
+  }
+  .btn-light {
+    @apply bg-white text-plum hover:bg-powder;
+  }
+  .link {
+    background: linear-gradient(theme('colors.lacquer.DEFAULT'), theme('colors.lacquer.DEFAULT')) no-repeat 0 calc(100% - 0.2em) / 100% 1px;
+    transition: background-size 0.45s cubic-bezier(0.22, 1, 0.36, 1), color 0.3s;
+    @apply hover:text-lacquer;
+  }
+  @media (hover: hover) {
+    .link:hover {
+      animation: redraw 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+  /* Forms */
+  .label {
+    @apply mb-2 block text-sm font-medium text-plum;
+  }
+  .field {
+    @apply block min-h-[48px] w-full rounded-none border border-plum/40 bg-white px-4 py-3 text-base text-plum placeholder:text-mute/70 hover:border-plum focus:border-lacquer focus:outline-none focus:ring-1 focus:ring-lacquer;
+  }
+  .field-error {
+    @apply mt-2 text-sm text-lacquer;
+  }
+
+  /* Surfaces and status */
+  .panel {
+    @apply border border-line bg-white p-6 sm:p-8;
+  }
+  .tag {
+    @apply inline-flex items-center bg-powder px-3 py-1 text-sm text-plum;
+  }
+  .notice {
+    @apply border-l-2 border-lacquer bg-powder-light px-4 py-3 text-sm text-plum;
+  }
+}
+
+@keyframes redraw {
+  from {
+    background-size: 0 1px;
   }
 }

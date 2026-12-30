@@ -41,7 +41,7 @@ frontend/public/images/
 ├── founders/          (3 founder photos)
 ├── services/          (3 service images)
 ├── salon/             (salon environment photos)
-└── IMAGE_SETUP_GUIDE.md
+└── public/images/README.md
 ```
 
 ## How to Add Images
@@ -69,7 +69,7 @@ frontend/public/images/
 - **Paid**: Shutterstock, Getty Images, Adobe Stock
 - **Best**: Professional photography of your actual salon
 
-**See `frontend/IMAGE_SETUP_GUIDE.md` for detailed instructions and recommendations!**
+**See `frontend/public/images/README.md` for detailed instructions and recommendations!**
 
 ## File Structure Added
 
@@ -90,7 +90,7 @@ frontend/
 │       ├── founders/.gitkeep     (NEW - Founder photos dir)
 │       ├── services/.gitkeep     (NEW - Service images dir)
 │       └── salon/.gitkeep        (NEW - Salon images dir)
-└── IMAGE_SETUP_GUIDE.md          (NEW - Complete image setup guide)
+└── public/images/README.md          (NEW - Complete image setup guide)
 ```
 
 ## Styling Features

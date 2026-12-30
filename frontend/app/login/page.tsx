@@ -1,81 +1,73 @@
 'use client';
 
-import { useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/auth';
+import { Button, Field, Input, Loading, Notice, FormPage } from '@/components/account/ui';
+import { safeNext } from '@/lib/format';
+import { errorText } from '@/lib/salon';
 
-export default function LoginPage() {
+function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
-  const [loading, setLoading] = useState(false);
+  const [busy, setBusy] = useState(false);
   const router = useRouter();
-  const { login } = useAuth();
+  const next = safeNext(useSearchParams().get('next'));
+  const { user, login } = useAuth();
+
+  useEffect(() => {
+    if (user) router.replace(next);
+  }, [user, next, router]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
-    setLoading(true);
-
+    setBusy(true);
     try {
       await login(email, password);
-      router.push('/dashboard');
-    } catch (err: any) {
-      setError(err.response?.data?.message || 'Login failed');
-    } finally {
-      setLoading(false);
+    } catch (err) {
+      setError(errorText(err));
+      setBusy(false);
     }
   };
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-gray-50 py-12 px-4">
-      <div className="w-full max-w-md bg-white rounded-lg shadow p-8">
-        <h1 className="text-3xl font-bold text-center mb-8 text-amber-600">Login</h1>
-
-        {error && <div className="mb-4 p-4 bg-red-100 text-red-700 rounded">{error}</div>}
-
+    <FormPage title="Log in">
         <form onSubmit={handleSubmit} className="space-y-4">
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Email</label>
-            <input
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none"
-              placeholder="your@email.com"
-            />
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
-            <input
+          <Notice>{error}</Notice>
+          <Field label="Email">
+            <Input type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} />
+          </Field>
+          <Field label="Password">
+            <Input
               type="password"
+              autoComplete="current-password"
+              required
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              required
-              className="w-full px-4 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none"
-              placeholder="••••••••"
             />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="w-full btn-primary disabled:opacity-50"
-          >
-            {loading ? 'Logging in...' : 'Login'}
-          </button>
+          </Field>
+          <Button type="submit" busy={busy} failed={!!error} className="w-full">
+            {busy ? 'Logging in…' : 'Log in'}
+          </Button>
         </form>
-
-        <p className="text-center mt-6 text-gray-600">
-          Don't have an account?{' '}
-          <Link href="/signup" className="text-amber-600 hover:text-amber-700 font-semibold">
-            Sign up
-          </Link>
+        <p className="mt-6 text-center">
+          <Link href="/reset-password" className="link">Forgot your password?</Link>
         </p>
-      </div>
-    </div>
+        <p className="mt-2 text-center">
+          New here?{' '}
+          <Link href={`/signup?next=${encodeURIComponent(next)}`} className="link">Create an account</Link>
+        </p>
+    </FormPage>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={<Loading />}>
+      <LoginForm />
+    </Suspense>
   );
 }
