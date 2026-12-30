@@ -1,3 +1,4 @@
+import { categoryPhotos } from '@/content/photos';
 import * as sample from '@/content/site';
 import type { Audience, Category, Look, Service } from '@/content/site';
 
@@ -46,6 +47,10 @@ const image = (url: unknown, fallback: string) => {
 
 const BLANK_IMAGE = '/images/studies/ribbon.webp';
 
+/** A stock photo takes the place of a stand-in illustration. A picture the owner chose always wins. */
+const withPhoto = (c: Category): Category =>
+  c.image.startsWith('/images/studies/') && categoryPhotos[c.slug] ? { ...c, image: categoryPhotos[c.slug].src } : c;
+
 export interface Menu {
   categories: (Category & { services: Service[] })[];
   currency: string;
@@ -62,7 +67,7 @@ export async function getMenu(): Promise<Menu> {
 
   const group = (categories: Category[], services: Service[]) =>
     categories
-      .map((c) => ({ ...c, services: services.filter((s) => s.category === c.slug) }))
+      .map((c) => ({ ...withPhoto(c), services: services.filter((s) => s.category === c.slug) }))
       .filter((c) => c.services.length > 0);
 
   if (!serviceRows || !categoryRows) {

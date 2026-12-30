@@ -6,7 +6,7 @@ import { STATUS_LABELS } from '@/components/account/status';
 import ReminderLinks from '@/components/admin/ReminderLinks';
 import VisitDialog, { type Draft } from '@/components/admin/VisitDialog';
 import { useSalon } from '@/components/admin/context';
-import { Button, Empty, Heading, Notice, Panel, Stat, Stats } from '@/components/admin/ui';
+import { Button, Empty, Heading, LoadingRows, Notice, Panel, Stat, Stats } from '@/components/admin/ui';
 import { useAction } from '@/components/admin/useAction';
 import { useLoad } from '@/hooks/useLoad';
 import { useRefresh } from '@/hooks/useRefresh';
@@ -32,7 +32,7 @@ export default function TodayPage() {
   }, today);
   useRefresh(reload);
 
-  if (!data) return error ? <Notice>{error}</Notice> : <p role="status" className="text-mute">Loading…</p>;
+  if (!data) return error ? <Notice>{error}</Notice> : <LoadingRows />;
 
   const on = (day: string) =>
     data.visits.filter((v) => dayIn(new Date(v.starts_at), timezone) === day && v.status !== 'cancelled');

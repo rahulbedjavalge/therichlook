@@ -7,6 +7,7 @@ import TimeOffDialog from '@/components/admin/TimeOffDialog';
 import VisitDialog, { type Draft } from '@/components/admin/VisitDialog';
 import { useSalon } from '@/components/admin/context';
 import { Button, Heading, Input, Notice } from '@/components/admin/ui';
+import PillTabs from '@/components/motion/PillTabs';
 import { useAction } from '@/components/admin/useAction';
 import { useLoad } from '@/hooks/useLoad';
 import { useRefresh } from '@/hooks/useRefresh';
@@ -134,19 +135,7 @@ export default function CalendarPage() {
               {staff.filter((m) => m.active).map((m) => <option key={m.id} value={m.id}>{m.name}</option>)}
             </select>
           )}
-          <div role="group" aria-label="View" className="flex">
-            {(['day', 'week'] as const).map((v) => (
-              <button
-                key={v}
-                type="button"
-                aria-pressed={v === view}
-                onClick={() => setView(v)}
-                className={`min-h-[48px] border px-5 capitalize ${v === view ? 'border-plum bg-plum text-white' : 'border-plum/30 hover:border-plum'}`}
-              >
-                {v}
-              </button>
-            ))}
-          </div>
+          <PillTabs label="View" options={[{ value: 'day', label: 'Day' }, { value: 'week', label: 'Week' }]} value={view} onChange={setView} />
         </div>
       </div>
 

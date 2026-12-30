@@ -13,7 +13,7 @@ export default function PageShell({
   return (
     <div className="flex min-h-screen flex-col">
       <Header overlay={overlay} />
-      <main id="main" className="flex-1">
+      <main id="main" className="page-in flex-1">
         {children}
       </main>
       <Footer />

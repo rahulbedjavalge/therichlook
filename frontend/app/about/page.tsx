@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import Photo from '@/components/motion/Photo';
 import PageShell from '@/components/site/PageShell';
 import { getTeam } from '@/lib/catalog';
 
@@ -59,7 +60,7 @@ export default async function AboutPage() {
                 <li key={m.id}>
                   {m.photo && (
                     <div className="relative mb-5 aspect-[4/5] bg-powder">
-                      <Image src={m.photo} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
+                      <Photo src={m.photo} alt="" fill sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw" className="object-cover" />
                     </div>
                   )}
                   <h3 className="title-md">{m.name}</h3>

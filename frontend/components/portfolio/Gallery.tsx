@@ -1,8 +1,9 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
+import Photo from '@/components/motion/Photo';
+import PillTabs from '@/components/motion/PillTabs';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { bookingHref, type Look } from '@/content/site';
 
@@ -25,6 +26,15 @@ export default function Gallery({ looks }: { looks: Look[] }) {
 
   const shown = filter === 'All' ? looks : looks.filter((l) => l.kind === filter);
   const active = index === null ? null : shown[index];
+  // The dialog is centred, so an origin measured from the middle of the window makes
+  // it grow out of the picture that was chosen.
+  const open = (i: number, from: HTMLElement) => {
+    const box = from.getBoundingClientRect();
+    const x = box.left + box.width / 2 - window.innerWidth / 2;
+    const y = box.top + box.height / 2 - window.innerHeight / 2;
+    dialog.current!.style.transformOrigin = `calc(50% + ${x}px) calc(50% + ${y}px)`;
+    setIndex(i);
+  };
   const step = (by: number) => setIndex((i) => (i === null ? i : (i + by + shown.length) % shown.length));
 
   useEffect(() => {
@@ -40,31 +50,17 @@ export default function Gallery({ looks }: { looks: Look[] }) {
 
   return (
     <div className="wrap py-10 sm:py-14">
-      <div role="group" aria-label="Filter looks" className="flex flex-wrap gap-2">
-        {filters.map((f) => (
-          <button
-            key={f}
-            type="button"
-            aria-pressed={filter === f}
-            onClick={() => setFilter(f)}
-            className={`min-h-[44px] border px-5 transition-colors ${
-              filter === f ? 'border-plum bg-plum text-white' : 'border-line hover:border-plum'
-            }`}
-          >
-            {f}
-          </button>
-        ))}
-      </div>
+      <PillTabs label="Filter looks" options={filters.map((f) => ({ value: f, label: f }))} value={filter} onChange={setFilter} />
 
       <ul className="mt-10 grid grid-cols-2 gap-x-4 gap-y-10 sm:gap-x-6 lg:grid-cols-4">
         {shown.map((l, i) => {
           const size = filter === 'All' ? tile(i, shown.length) : null;
           const big = size !== null;
           return (
-            <li key={l.slug} className={size === 'large' ? 'col-span-2 lg:row-span-2' : size === 'wide' ? 'col-span-2' : ''}>
-              <button type="button" onClick={() => setIndex(i)} className="group flex h-full w-full flex-col text-left">
+            <li key={`${filter}/${l.slug}`} style={{ '--i': i % 4 } as React.CSSProperties} className={`arrive ${size === 'large' ? 'col-span-2 lg:row-span-2' : size === 'wide' ? 'col-span-2' : ''}`}>
+              <button type="button" onClick={(e) => open(i, e.currentTarget)} className="group flex h-full w-full flex-col text-left">
                 <span className={`relative block w-full overflow-hidden bg-powder ${big ? 'aspect-[4/5] lg:aspect-auto lg:min-h-[320px] lg:flex-1' : 'aspect-[4/5]'}`}>
-                  <Image
+                  <Photo
                     src={l.image}
                     alt={l.alt}
                     fill
@@ -90,12 +86,12 @@ export default function Gallery({ looks }: { looks: Look[] }) {
           if (e.key === 'ArrowRight') step(1);
           if (e.key === 'ArrowLeft') step(-1);
         }}
-        className="m-auto max-h-[94dvh] w-[min(68rem,94vw)] max-w-none overflow-y-auto bg-white p-0 text-plum backdrop:bg-plum/85"
+        className="look-dialog m-auto max-h-[94dvh] w-[min(68rem,94vw)] max-w-none overflow-y-auto bg-white p-0 text-plum backdrop:bg-plum/85"
       >
         {active && (
           <div className="grid md:grid-cols-[1.15fr_1fr]">
             <div className="relative aspect-square bg-powder md:aspect-[4/5] md:max-h-[94dvh] md:w-full">
-              <Image src={active.image} alt={active.alt} fill sizes="(min-width: 768px) 55vw, 94vw" className="object-cover" />
+              <Photo key={active.slug} src={active.image} alt={active.alt} fill sizes="(min-width: 768px) 55vw, 94vw" className="object-cover" />
             </div>
             <div className="flex flex-col p-6 sm:p-10">
               <button type="button" onClick={() => setIndex(null)} aria-label="Close" className="absolute right-3 top-3 inline-flex h-12 w-12 items-center justify-center bg-white">

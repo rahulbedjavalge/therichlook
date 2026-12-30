@@ -3,6 +3,9 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { X } from 'lucide-react';
 import { Button, Input, Notice } from '@/components/account/ui';
+import HoldButton from '@/components/motion/HoldButton';
+import { SkeletonRows } from '@/components/motion/Skeleton';
+import Switch from '@/components/motion/Switch';
 import { uploadImage } from '@/lib/admin';
 import { errorText } from '@/lib/salon';
 
@@ -28,6 +31,16 @@ export function Panel({ title, action, children }: { title?: string; action?: Re
       )}
       {children}
     </section>
+  );
+}
+
+/** Placeholder rows shown until the first data arrives. */
+export function LoadingRows() {
+  return (
+    <div>
+      <p role="status" className="sr-only">Loading…</p>
+      <div aria-hidden className="border border-line bg-white px-5 sm:px-6"><SkeletonRows rows={6} /></div>
+    </div>
   );
 }
 
@@ -59,9 +72,9 @@ export function Check({ label, hint, ...props }: {
   value?: string;
 }) {
   return (
-    <label className="flex min-h-[32px] items-start gap-3">
-      <input type="checkbox" className="mt-1.5 accent-lacquer" {...props} />
-      <span>
+    <label className="flex min-h-[40px] items-start gap-3 py-1">
+      <Switch {...props} />
+      <span className="pt-0.5">
         {label}
         {hint && <span className="block text-sm text-mute">{hint}</span>}
       </span>
@@ -91,7 +104,7 @@ export function Modal({ title, wide, onClose, children }: {
         e.preventDefault();
         onClose();
       }}
-      className={`m-0 ml-auto h-[100dvh] max-h-none w-full bg-white p-0 text-plum backdrop:bg-plum/50 ${
+      className={`drawer m-0 ml-auto h-[100dvh] max-h-none w-full bg-white p-0 text-plum backdrop:bg-plum/50 ${
         wide ? 'max-w-3xl' : 'max-w-xl'
       }`}
     >
@@ -106,7 +119,7 @@ export function Modal({ title, wide, onClose, children }: {
   );
 }
 
-/** Asks once more before something that cannot be taken back. */
+/** For something that cannot be taken back: hold it to confirm, or press it once to be asked. */
 export function ConfirmButton({ question, yes, onConfirm, disabled, children }: {
   question: string;
   yes: string;
@@ -116,7 +129,16 @@ export function ConfirmButton({ question, yes, onConfirm, disabled, children }: 
 }) {
   const [asking, setAsking] = useState(false);
   if (!asking) {
-    return <Button variant="danger" disabled={disabled} onClick={() => setAsking(true)}>{children}</Button>;
+    return (
+      <HoldButton
+        disabled={disabled}
+        onTap={() => setAsking(true)}
+        onConfirm={onConfirm}
+        className="btn-secondary !border-lacquer !px-5 !text-lacquer hover:!bg-lacquer/5"
+      >
+        {children}
+      </HoldButton>
+    );
   }
   return (
     <div role="group" aria-label={question} className="flex flex-wrap items-center gap-2 bg-powder-light p-3">

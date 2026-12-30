@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
+import Photo from '@/components/motion/Photo';
 import PageShell from '@/components/site/PageShell';
 import { articles, formatDate } from '@/content/journal';
 
@@ -30,7 +31,7 @@ export default function JournalPage() {
             <li key={a.slug}>
               <Link href={`/blog/${a.slug}`} className="group block">
                 <div className="relative aspect-[4/3] overflow-hidden bg-powder">
-                  <Image src={a.image} alt={a.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
+                  <Photo src={a.image} alt={a.alt} fill sizes="(min-width: 768px) 33vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.04]" />
                 </div>
                 <p className="mt-5 text-mute">{a.category}, {formatDate(a.date)}</p>
                 <h2 className="title-md mt-1 group-hover:text-lacquer">{a.title}</h2>

@@ -3,6 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useAuth } from '@/contexts/auth';
+import HoldButton from '@/components/motion/HoldButton';
 import SlotPicker, { type Calendar } from '@/components/account/SlotPicker';
 import { STATUS_LABELS } from '@/components/account/status';
 import { Button, Card, Field, Input, Loading, Notice, Page } from '@/components/account/ui';
@@ -53,7 +54,14 @@ function Upcoming({ appointment, calendar, onChanged }: {
         {mode === 'view' && canChange && (
           <div className="flex gap-2">
             <Button variant="secondary" onClick={() => setMode('move')}>Move</Button>
-            <Button variant="danger" onClick={() => setMode('cancel')}>Cancel</Button>
+            <HoldButton
+              disabled={busy}
+              onTap={() => setMode('cancel')}
+              onConfirm={() => run(() => cancel(appointment.id))}
+              className="btn-secondary !border-lacquer !px-5 !text-lacquer hover:!bg-lacquer/5"
+            >
+              Cancel
+            </HoldButton>
           </div>
         )}
       </div>
@@ -83,7 +91,7 @@ function Upcoming({ appointment, calendar, onChanged }: {
             onSlot={(s) => setSlot(s?.starts_at ?? '')}
           />
           <div className="flex gap-2">
-            <Button disabled={busy || !slot} onClick={() => run(() => reschedule(appointment.id, slot))}>
+            <Button busy={busy} failed={!!error} disabled={!slot} onClick={() => run(() => reschedule(appointment.id, slot))}>
               Move appointment
             </Button>
             <Button variant="secondary" disabled={busy} onClick={() => setMode('view')}>Keep the old time</Button>

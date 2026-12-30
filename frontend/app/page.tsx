@@ -3,13 +3,20 @@ import Link from 'next/link';
 import PageShell from '@/components/site/PageShell';
 import Hours from '@/components/site/Hours';
 import { Contact } from '@/components/site/SalonInfo';
-import { bookingHref, featuredServices, formatDuration, formatPrice, priceLabel } from '@/content/site';
-import { getLooks, getMenu } from '@/lib/catalog';
+import Lookbook from '@/components/home/Lookbook';
+import ServiceIndex from '@/components/home/ServiceIndex';
+import Magnetic from '@/components/motion/Magnetic';
+import Photo from '@/components/motion/Photo';
+import { bookingHref, featuredServices, formatDuration, priceLabel } from '@/content/site';
+import { photos } from '@/content/photos';
+import { getMenu } from '@/lib/catalog';
+
+const title = ['Beautiful hair,', 'every ordinary', 'day'];
+const promise =
+  'Sit down. Tell us about your mornings, your hair and what you never liked about it. Then close your eyes for a while. We are a salon for women, men and anyone in between, and we are in no hurry.';
 
 export default async function Home() {
-  const [{ categories, currency }, { looks }] = await Promise.all([getMenu(), getLooks()]);
-  const [lead, ...others] = looks;
-  const rest = others.slice(0, 4);
+  const { categories, currency } = await getMenu();
   const services = categories.flatMap((c) => c.services);
   const featured = services
     .filter((s) => featuredServices.includes(s.slug))
@@ -18,42 +25,50 @@ export default async function Home() {
 
   return (
     <PageShell overlay>
-      <section className="on-dark relative isolate flex min-h-[720px] items-end overflow-hidden bg-plum text-white sm:h-[92svh] sm:max-h-[980px] lg:items-center">
-        <Image
-          src="/images/studies/hero.webp"
-          alt="Long chestnut waves turning copper at the ends"
-          fill
-          priority
-          sizes="100vw"
-          className="-z-20 object-cover object-[72%_0] lg:object-right"
-        />
+      <section className="on-dark relative isolate flex min-h-[720px] items-end overflow-hidden bg-plum text-white sm:h-[100svh] sm:max-h-[1100px]">
+        <div className="absolute inset-x-0 top-0 -z-20 h-[78%] overflow-hidden lg:left-[24%] lg:h-full">
+          <Image src={photos.hero.src} alt={photos.hero.alt} fill priority sizes="(min-width: 1024px) 76vw, 180vw" className="settle object-cover object-[52%_20%]" />
+          <div className="absolute inset-0 hidden bg-gradient-to-r from-plum via-plum/60 via-25% to-transparent to-55% lg:block" />
+        </div>
         <div className="absolute inset-x-0 bottom-0 -z-10 h-[78%] bg-gradient-to-t from-plum via-plum/85 via-50% to-transparent lg:hidden" />
         <div className="absolute inset-x-0 top-0 -z-10 h-32 bg-gradient-to-b from-plum/80 to-transparent" />
-        <div className="wrap pb-14 pt-72 sm:pb-20 lg:py-0">
-          <h1 className="max-w-[11ch] font-display text-5xl leading-[1.02] tracking-[-0.015em] sm:text-7xl xl:text-[5.5rem]">
-            Beautiful hair, every ordinary day
+        <div className="wrap pb-14 pt-72 sm:pb-20">
+          <h1 className="font-display text-5xl leading-[1.02] tracking-[-0.015em] sm:text-7xl lg:text-[6.25rem]">
+            {title.map((line, i) => (
+              <span key={line} className="rise" style={{ '--i': i } as React.CSSProperties}>
+                <span>{line} </span>
+              </span>
+            ))}
           </h1>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-powder">
-            A unisex salon for cuts, beards, colour, skin and nails, with time set aside just for you.
-          </p>
-          <div className="mt-9 flex flex-wrap gap-3">
-            <Link href="/booking" className="btn-light">
-              Book an appointment
-            </Link>
-            <Link
-              href="/portfolio"
-              className="inline-flex min-h-[48px] items-center border border-white/50 px-7 py-3 font-medium transition-colors hover:border-white hover:bg-white/10"
-            >
-              See our work
-            </Link>
+          <div className="arrive mt-8 lg:flex lg:items-center lg:gap-12" style={{ '--i': 4 } as React.CSSProperties}>
+            <Magnetic>
+              <Link href="/booking" className="btn-light">
+                Book an appointment
+              </Link>
+            </Magnetic>
+            <p className="mt-6 max-w-sm text-lg leading-relaxed text-powder lg:mt-0">
+              A unisex salon for cuts, beards, colour, skin and nails.
+            </p>
           </div>
         </div>
       </section>
 
+      <section className="wrap py-24 sm:py-36 lg:py-44">
+        <p className="mx-auto max-w-[62rem] font-display text-[1.75rem] leading-[1.3] sm:text-4xl sm:leading-[1.3] lg:text-[3.25rem] lg:leading-[1.25]">
+          {promise.split(' ').map((w, i) => (
+            <span key={i} className="word">
+              {w}{' '}
+            </span>
+          ))}
+        </p>
+      </section>
+
+      <Lookbook bookable={services.map((s) => s.slug)} />
+
       <section className="section">
         <div className="wrap">
-          <div className="flex flex-wrap items-end justify-between gap-x-10 gap-y-4">
-            <h2 className="title-lg max-w-[16ch]">What would you like done?</h2>
+          <div className="reveal mb-10 flex flex-wrap items-end justify-between gap-x-10 gap-y-4 sm:mb-14">
+            <h2 className="title-xl max-w-[14ch]">What would you like done?</h2>
             <div className="flex flex-wrap gap-x-7">
               <Link href="/services?for=women" className="link py-2">
                 For women
@@ -66,99 +81,44 @@ export default async function Home() {
               </Link>
             </div>
           </div>
-          <ul className="mt-10 grid border-t border-line sm:mt-14 sm:grid-cols-2 sm:gap-x-6 sm:gap-y-10 sm:border-0 lg:grid-cols-3">
-            {categories.map((c) => {
-              const paid = c.services.map((s) => s.price).filter((p) => p > 0);
-              return (
-                <li key={c.slug} className="border-b border-line sm:border-0">
-                  <Link href={`/services#${c.slug}`} className="group flex items-center gap-5 py-4 sm:block sm:py-0">
-                    <div className="relative h-24 w-20 flex-none overflow-hidden bg-powder sm:aspect-[5/4] sm:h-auto sm:w-full">
-                      <Image
-                        src={c.image}
-                        alt=""
-                        fill
-                        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 5rem"
-                        className="object-cover transition-transform duration-700 group-hover:scale-[1.04]"
-                      />
-                    </div>
-                    <div className="sm:mt-5 sm:flex sm:items-baseline sm:justify-between sm:gap-4">
-                      <h3 className="text-2xl leading-tight group-hover:text-lacquer sm:text-[1.75rem]">{c.name}</h3>
-                      {paid.length > 0 && (
-                        <p className="mt-1 whitespace-nowrap text-mute">From {formatPrice(Math.min(...paid), currency)}</p>
-                      )}
-                    </div>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          <ServiceIndex categories={categories} currency={currency} />
         </div>
       </section>
 
-      {lead && (
-        <section className="on-dark bg-plum text-white">
-          <div className="grid lg:grid-cols-2">
-            <Link href="/portfolio" className="group relative block min-h-[420px] overflow-hidden sm:min-h-[560px]">
-              <Image src={lead.image} alt={lead.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-            </Link>
-            <div className="flex flex-col justify-between gap-12 px-5 py-14 sm:px-8 sm:py-20 lg:px-14">
-              <div>
-                <h2 className="title-lg max-w-[14ch]">Shades and shapes from the chair</h2>
-                <p className="mt-5 max-w-md text-lg text-powder">
-                  Find a look you like in the portfolio and bring it with you. We&rsquo;ll adapt it to your hair.
-                </p>
-                <Link href="/portfolio" className="btn-light mt-8">
-                  Open the portfolio
-                </Link>
-              </div>
-              <ul className="grid grid-cols-2 gap-4 sm:grid-cols-4 lg:grid-cols-2 xl:grid-cols-4">
-                {rest.map((l) => (
-                  <li key={l.slug}>
-                    <div className="relative aspect-[4/5]">
-                      <Image src={l.image} alt={l.alt} fill sizes="(min-width: 640px) 20vw, 45vw" className="object-cover" />
-                    </div>
-                    <p className="mt-3 text-powder">{l.title}</p>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          </div>
-        </section>
-      )}
-
-      <section className="section">
-        <div className="wrap grid gap-12 lg:grid-cols-[1fr_1.35fr] lg:gap-20">
-          <div>
-            <h2 className="title-lg max-w-[12ch]">Pick a time that suits you</h2>
-            <p className="lead mt-5 max-w-md">
-              Choose a service, see the free times and book. You can check or cancel a booking from your account.
-            </p>
-            <Link href="/booking" className="btn-primary mt-8">
-              Book an appointment
-            </Link>
-          </div>
-          <ul className="border-t border-line">
+      <section className="grid bg-powder lg:grid-cols-2">
+        <div className="relative min-h-[420px] overflow-hidden sm:min-h-[600px]">
+          <Photo src={photos.copper.src} alt={photos.copper.alt} fill sizes="(min-width: 1024px) 50vw, 100vw" className="drift object-cover object-[72%_50%]" />
+        </div>
+        <div className="flex flex-col justify-center px-5 py-16 sm:px-8 sm:py-24 lg:px-16">
+          <h2 className="title-lg max-w-[14ch]">Pick a time that suits you</h2>
+          <ul className="mt-8 border-t border-plum/20">
             {menu.map((s) => (
-              <li key={s.slug} className="border-b border-line">
-                <Link href={bookingHref(s.slug)} className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 py-5">
-                  <span className="font-display text-2xl group-hover:text-lacquer">{s.name}</span>
-                  <span className="text-right text-xl tabular-nums">{priceLabel(s, currency)}</span>
-                  <span className="text-mute">{s.description}</span>
-                  <span className="text-right text-mute">{formatDuration(s.durationMinutes)}</span>
+              <li key={s.slug} className="border-b border-plum/20">
+                <Link href={bookingHref(s.slug)} className="group grid grid-cols-[1fr_auto] items-baseline gap-x-6 py-4">
+                  <span className="font-display text-2xl transition-[transform,color] duration-500 ease-out group-hover:translate-x-2 group-hover:text-lacquer">{s.name}</span>
+                  <span className="text-right text-lg tabular-nums">{priceLabel(s, currency)}</span>
+                  <span className="text-plum/75">{formatDuration(s.durationMinutes)}</span>
                 </Link>
               </li>
             ))}
           </ul>
+          <div className="mt-10">
+            <Magnetic>
+              <Link href="/booking" className="btn-primary">
+                See free times
+              </Link>
+            </Magnetic>
+          </div>
         </div>
       </section>
 
-      <section className="bg-powder">
-        <div className="wrap grid gap-10 py-16 sm:py-20 md:grid-cols-2 lg:grid-cols-[1.2fr_1fr_1fr] lg:gap-16">
-          <h2 className="title-lg md:col-span-2 lg:col-span-1">Come and see us</h2>
-          <address className="text-lg not-italic">
-            <Contact email={false} />
+      <section className="on-dark bg-lacquer text-white">
+        <div className="wrap grid gap-12 py-20 sm:py-28 lg:grid-cols-[1.4fr_1fr_1.2fr] lg:gap-16">
+          <h2 className="title-xl reveal max-w-[9ch]">Come and see us</h2>
+          <address className="self-end text-lg not-italic">
+            <Contact email={false} linkClassName="underline underline-offset-4" />
           </address>
-          <Hours className="content-start text-lg" />
+          <Hours className="content-end self-end text-lg" />
         </div>
       </section>
     </PageShell>

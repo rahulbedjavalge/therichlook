@@ -6,7 +6,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { STATUS_LABELS } from '@/components/account/status';
 import VisitDialog, { type Draft } from '@/components/admin/VisitDialog';
 import { useSalon } from '@/components/admin/context';
-import { Button, Check, ConfirmButton, Empty, Field, Heading, Input, Modal, Notice, Panel, Stat, Stats } from '@/components/admin/ui';
+import { Button, Check, ConfirmButton, Empty, Field, Heading, Input, LoadingRows, Modal, Notice, Panel, Stat, Stats } from '@/components/admin/ui';
 import { checked, text, useAction } from '@/components/admin/useAction';
 import { useLoad } from '@/hooks/useLoad';
 import {
@@ -41,7 +41,7 @@ function NewClient({ onClose }: { onClose: () => void }) {
         <Field label="Phone" hint="With the country code, such as +49, for WhatsApp reminders."><Input name="phone" type="tel" maxLength={40} /></Field>
         <Field label="Email"><Input name="email" type="email" /></Field>
         <Notice>{error}</Notice>
-        <Button type="submit" disabled={busy}>Add client</Button>
+        <Button type="submit" busy={busy} failed={!!error}>Add client</Button>
       </form>
     </Modal>
   );
@@ -94,7 +94,7 @@ function ClientRecord({ id }: { id: string }) {
   const [open, setOpen] = useState<Visit | null>(null);
   const [merging, setMerging] = useState(false);
 
-  if (!data) return error ? <Notice>{error}</Notice> : <p role="status" className="text-mute">Loading…</p>;
+  if (!data) return error ? <Notice>{error}</Notice> : <LoadingRows />;
   const { client, card, visits } = data;
   const done = visits.filter((v) => v.status === 'completed');
   const day = (iso: string) => dateIn(iso, settings.timezone);
@@ -164,7 +164,7 @@ function ClientRecord({ id }: { id: string }) {
             <Check name="blocked" label="Has to call to book" hint="Stops online booking, for example after several no-shows." defaultChecked={card?.online_blocked} />
             <Notice>{details.error}</Notice>
             {details.saved && <Notice tone="success">Saved.</Notice>}
-            <Button type="submit" disabled={details.busy}>Save details</Button>
+            <Button type="submit" busy={details.busy} failed={!!details.error}>Save details</Button>
           </form>
         </Panel>
 
@@ -175,7 +175,7 @@ function ClientRecord({ id }: { id: string }) {
             </select>
             <textarea name="body" aria-label="Note" required maxLength={2000} rows={3} className="field" />
             <Notice>{notes.error}</Notice>
-            <Button type="submit" variant="secondary" disabled={notes.busy}>Add note</Button>
+            <Button type="submit" variant="secondary" busy={notes.busy} failed={!!notes.error}>Add note</Button>
           </form>
           <ul className="mt-4 divide-y divide-line">
             {data.notes.map((n) => (

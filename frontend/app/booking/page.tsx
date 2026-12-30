@@ -6,6 +6,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/contexts/auth';
 import SlotPicker from '@/components/account/SlotPicker';
 import { Button, Card, Field, Loading, Notice, Page } from '@/components/account/ui';
+import SearchExpand from '@/components/motion/SearchExpand';
+import Switch from '@/components/motion/Switch';
 import { useLoad } from '@/hooks/useLoad';
 import { dateIn, duration, money, shortDay, timeIn } from '@/lib/format';
 import {
@@ -42,6 +44,7 @@ function BookingForm() {
   });
   const [price, setPrice] = useState<number | null>(null);
   const [notes, setNotes] = useState('');
+  const [search, setSearch] = useState('');
   const [refresh, setRefresh] = useState(0);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -57,6 +60,9 @@ function BookingForm() {
   const minutes = chosen.reduce((sum, s) => sum + s.duration_min, 0);
   const fullPrice = chosen.reduce((sum, s) => sum + s.price_cents, 0);
   const from = chosen.some((s) => s.price_from) ? 'from ' : '';
+  const wanted = search.trim().toLowerCase();
+  const matches = (s: (typeof services)[number]) =>
+    `${s.name} ${s.description} ${categories.find((c) => c.slug === s.category_slug)?.name}`.toLowerCase().includes(wanted);
   const able = staff.filter((m) =>
     chosen.every((s) => staffServices.some((x) => x.staff_id === m.id && x.service_id === s.id))
   );
@@ -115,13 +121,19 @@ function BookingForm() {
     <Page title="Book an appointment" intro="Choose one or more services, then a time that suits you.">
       <Card title="1. Services">
         {services.length === 0 && <p>Online booking opens soon.</p>}
+        {services.length > 12 && (
+          <div className="mb-4">
+            <SearchExpand label="Search services" placeholder="Try beard, colour or facial" value={search} onChange={setSearch} />
+          </div>
+        )}
+        {wanted && !services.some(matches) && <p role="status" className="py-4 text-mute">Nothing matches that. Try another word.</p>}
         {categories.map((c) => {
-          const inside = services.filter((s) => s.category_slug === c.slug);
+          const inside = services.filter((s) => s.category_slug === c.slug && matches(s));
           if (!inside.length) return null;
           const count = inside.filter((s) => slugs.includes(s.slug)).length;
           return (
             // Long menus stay short: only categories with a choice start open.
-            <details key={c.slug} open={count > 0 || services.length <= 12} className="border-t border-line first-of-type:border-t-0">
+            <details key={`${c.slug}/${wanted !== ''}`} open={count > 0 || wanted !== '' || services.length <= 12} className="unfold border-t border-line first-of-type:border-t-0">
               <summary className="flex min-h-[52px] cursor-pointer items-center justify-between gap-4 py-3">
                 <span className="font-display text-xl">{c.name}</span>
                 <span className="text-sm text-mute">{count ? `${count} chosen` : `${inside.length} to choose from`}</span>
@@ -134,7 +146,7 @@ function BookingForm() {
                       slugs.includes(s.slug) ? 'border-lacquer bg-powder-light' : 'border-line hover:border-plum'
                     }`}
                   >
-                    <input type="checkbox" className="mt-1 self-start accent-lacquer" checked={slugs.includes(s.slug)} onChange={() => toggle(s.slug)} />
+                    <Switch checked={slugs.includes(s.slug)} onChange={() => toggle(s.slug)} />
                     <span>
                       <span className="block font-medium">
                         {s.name}
@@ -229,7 +241,8 @@ function BookingForm() {
           )}
           <Button
             className="mt-4"
-            disabled={busy}
+            busy={busy}
+            failed={!!error}
             onClick={() => (user ? run(() => book(slugs, startsAt, person?.id ?? null, notes.trim()), 'booked') : goToLogin())}
           >
             {user ? (busy ? 'Booking…' : 'Confirm booking') : 'Log in to confirm'}

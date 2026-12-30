@@ -66,7 +66,7 @@ function PhotoDialog({ photo, order, onClose, onSaved }: {
         <Check name="active" label="On the website" defaultChecked={photo?.active ?? true} />
         <Notice>{error}</Notice>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy}>Save</Button>
+          <Button type="submit" busy={busy} failed={!!error}>Save</Button>
           {photo && (
             <ConfirmButton
               question="Delete this photo from the gallery?" yes="Delete" disabled={busy}

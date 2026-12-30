@@ -29,9 +29,7 @@ export default function ProgressButton({ busy, failed = false, className = 'btn-
   return (
     <button
       {...props}
-      disabled={disabled && !busy}
-      aria-disabled={busy || undefined}
-      onClick={(e) => (busy ? e.preventDefault() : props.onClick?.(e))}
+      disabled={disabled || busy}
       className={`progress-button ${busy ? 'is-busy' : ''} ${done ? 'is-done' : ''} ${className}`}
     >
       <span aria-hidden className="progress-button-bar" />

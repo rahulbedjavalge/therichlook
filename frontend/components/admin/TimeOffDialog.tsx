@@ -73,7 +73,7 @@ export default function TimeOffDialog({ off, day, onClose, onChanged }: {
         </Field>
         <Notice>{error}</Notice>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy}>Save</Button>
+          <Button type="submit" busy={busy} failed={!!error}>Save</Button>
           {off && (
             <ConfirmButton
               question="Remove this time off?"

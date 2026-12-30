@@ -133,6 +133,7 @@
 }
 .progress-button.is-busy {
   cursor: progress;
+  opacity: 1;
 }
 .progress-button.is-busy .progress-button-bar {
   opacity: 0.28;
@@ -178,13 +179,16 @@
 .hold-button-fill {
   position: absolute;
   inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: #b3123a;
+  color: #fff;
   clip-path: inset(0 100% 0 0);
   transition: clip-path 0.3s var(--ease-out);
 }
 .hold-button.is-holding {
   transform: scale(0.97);
-  color: #fff !important;
 }
 .hold-button.is-holding .hold-button-fill {
   clip-path: inset(0);
@@ -223,6 +227,30 @@
 }
 @keyframes fade {
   from { opacity: 0; }
+}
+
+/* Panels that slide in from the side they belong to */
+.drawer[open] {
+  animation: slide-in 0.45s var(--ease-out);
+}
+.drawer[open]::backdrop {
+  animation: fade 0.35s;
+}
+@keyframes slide-in {
+  from { transform: translateX(100%); }
+}
+@supports (interpolate-size: allow-keywords) {
+  details.unfold {
+    interpolate-size: allow-keywords;
+  }
+  details.unfold::details-content {
+    height: 0;
+    overflow: clip;
+    transition: height 0.45s var(--ease-out), content-visibility 0.45s allow-discrete;
+  }
+  details.unfold[open]::details-content {
+    height: auto;
+  }
 }
 
 /* Velocity tilt */

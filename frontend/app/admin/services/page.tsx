@@ -113,7 +113,7 @@ function ServiceDialog({ service, onClose }: { service?: Service; onClose: () =>
         />
         <Notice>{error}</Notice>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy}>Save</Button>
+          <Button type="submit" busy={busy} failed={!!error}>Save</Button>
           {service && (
             <ConfirmButton question="Delete this service? Past visits keep its name and price." yes="Delete" disabled={busy} onConfirm={remove}>
               Delete
@@ -163,7 +163,7 @@ function CategoryDialog({ category, onClose }: { category?: Category; onClose: (
         <Check name="active" label="On the website" hint="Switching this off hides its services too." defaultChecked={category?.active ?? true} />
         <Notice>{error}</Notice>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy}>Save</Button>
+          <Button type="submit" busy={busy} failed={!!error}>Save</Button>
           {category && (
             <ConfirmButton
               question={count ? `Delete it? Its ${count} services leave the website until you give them another category.` : 'Delete this category?'}

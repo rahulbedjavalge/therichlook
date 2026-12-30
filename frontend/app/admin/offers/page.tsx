@@ -54,7 +54,7 @@ function OfferDialog({ offer, onClose, onSaved }: { offer?: Offer; onClose: () =
         <Check name="active" label="Switched on" defaultChecked={offer?.active ?? true} />
         <Notice>{error}</Notice>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy}>Save</Button>
+          <Button type="submit" busy={busy} failed={!!error}>Save</Button>
           {offer && (
             <ConfirmButton
               question="Delete this offer?" yes="Delete" disabled={busy}

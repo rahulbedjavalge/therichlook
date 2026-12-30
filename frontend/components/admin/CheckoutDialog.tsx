@@ -143,7 +143,7 @@ export default function CheckoutDialog({ visit, onClose, onDone }: {
         <Notice>{error || products.error}</Notice>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <p className="font-display text-3xl">Total {price(Math.max(0, total))}</p>
-          <Button type="submit" disabled={busy || lines.length === 0}>Record payment</Button>
+          <Button type="submit" busy={busy} failed={!!error} disabled={lines.length === 0}>Record payment</Button>
         </div>
         <p className="text-sm text-mute">
           Take the money on your own card reader or till first. This records it and does not charge a card.

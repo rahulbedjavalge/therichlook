@@ -7,7 +7,7 @@ import {
   BarChart3, CalendarDays, Home, Image as ImageIcon, Menu, Package, Percent, Receipt, Scissors, Settings, Users, UserSquare2, Wallet, X,
 } from 'lucide-react';
 import { AdminProvider } from '@/components/admin/context';
-import { Notice } from '@/components/admin/ui';
+import { LoadingRows, Notice } from '@/components/admin/ui';
 import { useAuth } from '@/contexts/auth';
 import { useAdminGuard } from '@/hooks/useAuthGuard';
 
@@ -93,7 +93,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
       </div>
 
       <main id="main" className="min-w-0 flex-1 space-y-6 px-4 py-6 sm:px-8 sm:py-8">
-        <AdminProvider loading={(error) => <Wait error={error} />}>{children}</AdminProvider>
+        <AdminProvider loading={(error) => (error ? <Wait error={error} /> : <LoadingRows />)}>{children}</AdminProvider>
       </main>
     </div>
   );

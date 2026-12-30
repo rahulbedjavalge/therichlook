@@ -69,7 +69,7 @@ function SignupForm() {
               onChange={set('password')}
             />
           </Field>
-          <Button type="submit" disabled={busy} className="w-full">
+          <Button type="submit" busy={busy} failed={!!error} className="w-full">
             {busy ? 'Creating your account…' : 'Create account'}
           </Button>
         </form>

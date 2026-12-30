@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSalon } from '@/components/admin/context';
+import Switch from '@/components/motion/Switch';
 import { Button, ConfirmButton, Field, Heading, Input, Notice, Panel } from '@/components/admin/ui';
 import { checked, number, text, useAction } from '@/components/admin/useAction';
 import { useAuth } from '@/contexts/auth';
@@ -35,7 +36,7 @@ function SalonDetails() {
         <Field label="Address"><textarea name="address" rows={3} className="field" defaultValue={settings.address} /></Field>
         <Notice>{error}</Notice>
         {saved && <Notice tone="success">Contact details saved.</Notice>}
-        <Button type="submit" disabled={busy}>Save details</Button>
+        <Button type="submit" busy={busy} failed={!!error}>Save details</Button>
       </form>
     </Panel>
   );
@@ -64,8 +65,8 @@ function OpeningHours() {
           const own = hours.find((h) => h.weekday === d)!;
           return (
             <div key={d} className="flex flex-wrap items-center gap-2">
-              <label className="flex w-32 items-center gap-2">
-                <input type="checkbox" className="accent-lacquer" name={`open-${d}`} defaultChecked={!own.closed} /> {WEEKDAYS[d]}
+              <label className="flex w-44 items-center gap-3">
+                <Switch name={`open-${d}`} defaultChecked={!own.closed} /> {WEEKDAYS[d]}
               </label>
               <Input className="!w-36" type="time" required name={`from-${d}`} aria-label={`${WEEKDAYS[d]} opens`} defaultValue={own.opens.slice(0, 5)} />
               <span>to</span>
@@ -76,7 +77,7 @@ function OpeningHours() {
         <p className="text-sm text-mute">Each person’s own working hours are on the Team page. Online booking needs both.</p>
         <Notice>{error}</Notice>
         {saved && <Notice tone="success">Opening hours saved.</Notice>}
-        <Button type="submit" disabled={busy}>Save hours</Button>
+        <Button type="submit" busy={busy} failed={!!error}>Save hours</Button>
       </form>
     </Panel>
   );
@@ -114,7 +115,7 @@ function ClosedDays() {
       <form onSubmit={add} className="grid items-end gap-4 sm:grid-cols-[auto_1fr_auto]">
         <Field label="Closed on"><Input name="day" type="date" min={today} required /></Field>
         <Field label="Reason (customers see it)"><Input name="reason" /></Field>
-        <Button type="submit" disabled={busy}>Close this day</Button>
+        <Button type="submit" busy={busy} failed={!!error}>Close this day</Button>
       </form>
       <Notice>{error}</Notice>
       <p className="mt-3 text-sm text-mute">Appointments already booked on that day stay, so call those clients.</p>
@@ -157,7 +158,7 @@ function BookingRules() {
         </Field>
         <Notice>{error}</Notice>
         {saved && <Notice tone="success">Booking rules saved.</Notice>}
-        <Button type="submit" disabled={busy}>Save rules</Button>
+        <Button type="submit" busy={busy} failed={!!error}>Save rules</Button>
       </form>
     </Panel>
   );
@@ -206,7 +207,7 @@ function Access() {
       </ul>
       <form onSubmit={find} className="flex flex-wrap items-end gap-3">
         <div className="min-w-[14rem] flex-1"><Field label="Give someone access" hint="They need an account on the website first."><Input name="email" type="email" required /></Field></div>
-        <Button type="submit" variant="secondary" disabled={busy}>Find</Button>
+        <Button type="submit" variant="secondary" busy={busy} failed={!!error}>Find</Button>
       </form>
       <Notice>{error || admins.error}</Notice>
       {found === null && <div className="mt-3"><Notice tone="success">Nobody has an account with that email.</Notice></div>}

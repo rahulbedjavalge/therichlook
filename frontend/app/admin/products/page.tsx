@@ -51,7 +51,7 @@ function ProductDialog({ product, onClose, onSaved }: { product?: Product; onClo
         <Check name="active" label="For sale" defaultChecked={product?.active ?? true} />
         <Notice>{error}</Notice>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy}>Save</Button>
+          <Button type="submit" busy={busy} failed={!!error}>Save</Button>
           {product && (
             <ConfirmButton
               question="Delete this product? Past sales keep it." yes="Delete" disabled={busy}

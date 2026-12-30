@@ -76,7 +76,7 @@ export default function ResetPasswordPage() {
               />
             </Field>
           )}
-          <Button type="submit" disabled={busy} className="w-full">
+          <Button type="submit" busy={busy} failed={!!error} className="w-full">
             {user ? 'Save password' : 'Send reset link'}
           </Button>
         </form>

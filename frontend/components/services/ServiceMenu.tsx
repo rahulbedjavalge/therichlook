@@ -1,9 +1,11 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import { bookingHref, formatDuration, priceLabel, type Audience } from '@/content/site';
+import Photo from '@/components/motion/Photo';
+import PillTabs from '@/components/motion/PillTabs';
+import SearchExpand from '@/components/motion/SearchExpand';
 import type { Menu } from '@/lib/catalog';
 
 const options: { value: Audience; label: string }[] = [
@@ -15,6 +17,8 @@ const options: { value: Audience; label: string }[] = [
 /** The full menu. "For women" and "For men" also keep the services meant for everyone. */
 export default function ServiceMenu({ categories, currency }: Pick<Menu, 'categories' | 'currency'>) {
   const [who, setWho] = useState<Audience>('everyone');
+  const [search, setSearch] = useState('');
+  const wanted = search.trim().toLowerCase();
 
   // Lets other pages link straight to a filtered menu, as in /services?for=men.
   useEffect(() => {
@@ -30,27 +34,20 @@ export default function ServiceMenu({ categories, currency }: Pick<Menu, 'catego
   const shown = categories
     .map((c) => ({
       ...c,
-      services: who === 'everyone' ? c.services : c.services.filter((s) => s.audience === 'everyone' || s.audience === who),
+      services: c.services.filter(
+        (s) =>
+          (who === 'everyone' || s.audience === 'everyone' || s.audience === who) &&
+          `${s.name} ${s.description} ${c.name}`.toLowerCase().includes(wanted),
+      ),
     }))
     .filter((c) => c.services.length > 0);
 
   return (
     <>
       <div className="wrap pt-10">
-        <div role="group" aria-label="Show services for" className="flex flex-wrap gap-2">
-          {options.map((o) => (
-            <button
-              key={o.value}
-              type="button"
-              aria-pressed={who === o.value}
-              onClick={() => choose(o.value)}
-              className={`min-h-[44px] border px-5 transition-colors ${
-                who === o.value ? 'border-plum bg-plum text-white' : 'border-line hover:border-plum'
-              }`}
-            >
-              {o.label}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-center justify-between gap-4">
+          <PillTabs label="Show services for" options={options} value={who} onChange={choose} />
+          <SearchExpand label="Search services" placeholder="Try beard, colour or facial" value={search} onChange={setSearch} />
         </div>
       </div>
 
@@ -66,12 +63,18 @@ export default function ServiceMenu({ categories, currency }: Pick<Menu, 'catego
         </ul>
       </nav>
 
+      {shown.length === 0 && (
+        <p role="status" className="wrap min-h-[40vh] py-20 text-lg text-mute">
+          Nothing matches &ldquo;{search.trim()}&rdquo;. Try another word, or call us and ask.
+        </p>
+      )}
+
       {shown.map((c, i) => (
         <section key={c.slug} id={c.slug} className="scroll-mt-32 border-b border-line last:border-0">
           <div className="wrap grid gap-8 py-12 sm:py-16 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
             <div className="grid grid-cols-[7rem_1fr] items-center gap-5 sm:grid-cols-[12rem_1fr] sm:gap-8 lg:sticky lg:top-40 lg:block lg:self-start">
               <div className="relative aspect-[4/5] overflow-hidden bg-powder lg:aspect-[5/4]">
-                <Image src={c.image} alt="" fill priority={i === 0} sizes="(min-width: 1024px) 36vw, 12rem" className="object-cover" />
+                <Photo src={c.image} alt="" fill priority={i === 0} sizes="(min-width: 1024px) 36vw, 12rem" className="object-cover" />
               </div>
               <div className="lg:mt-6">
                 <h2 className="title-lg">{c.name}</h2>

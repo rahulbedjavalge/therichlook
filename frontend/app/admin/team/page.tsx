@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { useSalon } from '@/components/admin/context';
+import Switch from '@/components/motion/Switch';
 import { Button, Check, ConfirmButton, Empty, Field, Heading, ImageField, Input, Modal, Notice, Panel } from '@/components/admin/ui';
 import { checked, number, text, useAction } from '@/components/admin/useAction';
 import { useLoad } from '@/hooks/useLoad';
@@ -95,8 +96,8 @@ function MemberDialog({ member, commission, onClose, onSaved }: {
             const salon = hours.find((h) => h.weekday === d)!;
             return (
               <div key={d} className="flex flex-wrap items-center gap-2">
-                <label className="flex w-32 items-center gap-2">
-                  <input type="checkbox" name={`on-${d}`} className="accent-lacquer" defaultChecked={member ? !!own : !salon.closed} />
+                <label className="flex w-44 items-center gap-3">
+                  <Switch name={`on-${d}`} defaultChecked={member ? !!own : !salon.closed} />
                   {WEEKDAYS[d]}
                 </label>
                 <Input type="time" required className="!w-36" name={`from-${d}`} aria-label={`${WEEKDAYS[d]} starts`} defaultValue={(own?.starts ?? salon.opens).slice(0, 5)} />
@@ -132,7 +133,7 @@ function MemberDialog({ member, commission, onClose, onSaved }: {
         <Check name="active" label="Works here now" hint="Switch off when someone leaves. Their past visits stay." defaultChecked={member?.active ?? true} />
         <Notice>{error}</Notice>
         <div className="flex flex-wrap gap-2">
-          <Button type="submit" disabled={busy}>Save</Button>
+          <Button type="submit" busy={busy} failed={!!error}>Save</Button>
           {member && (
             <ConfirmButton
               question="Delete for good? Their visits and sales will show nobody’s name."

@@ -24,6 +24,8 @@ export default function HoldButton({ onConfirm, onTap, disabled, className = '',
   const stop = () => {
     clearTimeout(timer.current);
     setHolding(false);
+    // The click that follows letting go comes first; any later one is a new press.
+    setTimeout(() => (confirmed.current = false), 50);
   };
   useEffect(() => () => clearTimeout(timer.current), []);
 
@@ -69,11 +71,12 @@ export default function HoldButton({ onConfirm, onTap, disabled, className = '',
       className={`hold-button ${holding ? 'is-holding' : ''} ${className}`}
       style={{ '--hold': `${HOLD_MS}ms` } as React.CSSProperties}
     >
-      <span aria-hidden className="hold-button-fill" />
       <span className="relative grid">
         <span className={`transition-opacity [grid-area:1/1] ${holding ? 'opacity-0' : ''}`}>{children}</span>
         <span aria-hidden className={`transition-opacity [grid-area:1/1] ${holding ? '' : 'opacity-0'}`}>{holdingLabel}</span>
       </span>
+      {/* The same words in white, uncovered as the fill moves across. */}
+      <span aria-hidden className="hold-button-fill">{holdingLabel}</span>
     </button>
   );
 }

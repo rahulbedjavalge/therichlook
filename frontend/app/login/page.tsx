@@ -49,7 +49,7 @@ function LoginForm() {
               onChange={(e) => setPassword(e.target.value)}
             />
           </Field>
-          <Button type="submit" disabled={busy} className="w-full">
+          <Button type="submit" busy={busy} failed={!!error} className="w-full">
             {busy ? 'Logging in…' : 'Log in'}
           </Button>
         </form>

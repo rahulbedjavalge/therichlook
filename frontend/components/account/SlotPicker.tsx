@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Input, Notice } from './ui';
+import { Skeleton } from '@/components/motion/Skeleton';
 import { addDays, dayIn, shortDay, timeIn, weekdayOf } from '@/lib/format';
 import { errorText, type BusinessHours, type Closure, type Settings, type Slot } from '@/lib/salon';
 
@@ -93,7 +94,14 @@ export default function SlotPicker({ load, loadKey, calendar, day, slot, full, o
       <Notice>{error}</Notice>
       {day && !error && (
         <div>
-          {slots === null && <p className="text-mute">Loading free times…</p>}
+          {slots === null && (
+            <>
+              <p role="status" className="sr-only">Loading free times…</p>
+              <div aria-hidden className="grid grid-cols-3 gap-2 sm:grid-cols-6">
+                {Array.from({ length: 12 }, (_, i) => <Skeleton key={i} className="h-11" />)}
+              </div>
+            </>
+          )}
           {slots?.length === 0 && (
             <div className="space-y-4">
               <p className="text-mute">
@@ -103,7 +111,7 @@ export default function SlotPicker({ load, loadKey, calendar, day, slot, full, o
             </div>
           )}
           {!!slots?.length && (
-            <div className="grid grid-cols-3 sm:grid-cols-6 gap-2" role="group" aria-label="Time">
+            <div className="handoff-content grid grid-cols-3 gap-2 sm:grid-cols-6" role="group" aria-label="Time">
               {slots.map((s) => (
                 <button
                   key={s.starts_at}

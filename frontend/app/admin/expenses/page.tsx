@@ -46,7 +46,7 @@ export default function ExpensesPage() {
           </Field>
           <Field label={`Amount (${settings.currency})`}><Input name="amount" type="number" min={0.01} step="0.01" required /></Field>
           <Field label="Note"><Input name="note" maxLength={300} /></Field>
-          <Button type="submit" disabled={action.busy}>Add</Button>
+          <Button type="submit" busy={action.busy} failed={!!action.error}>Add</Button>
         </form>
       </Panel>
       <RangePicker range={range} onChange={setRange} />

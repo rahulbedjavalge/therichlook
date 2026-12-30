@@ -253,7 +253,7 @@ export default function VisitDialog({ visit, draft, onClose, onChanged }: {
           )}
           <div className="flex flex-wrap items-center justify-between gap-4">
             <p>{duration(minutes) || 'No services yet'}, <span className="font-display text-2xl">{price(total)}</span></p>
-            <Button type="submit" disabled={busy || items.length === 0}>{visit ? 'Save changes' : 'Save appointment'}</Button>
+            <Button type="submit" busy={busy} failed={!!error} disabled={items.length === 0}>{visit ? 'Save changes' : 'Save appointment'}</Button>
           </div>
         </form>
       ) : (
