@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Bodoni_Moda, Hanken_Grotesk } from 'next/font/google';
 import './globals.css';
+import './motion.css';
 import { AuthProvider } from '@/contexts/auth';
 import { SalonInfoProvider } from '@/components/site/SalonInfo';
 import { getSalonInfo } from '@/lib/catalog';
