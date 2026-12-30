@@ -1,31 +1,33 @@
 'use client';
 
 import { useAuth } from '@/contexts/auth';
-import { useRouter } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
 export function useAuthGuard() {
   const { user, loading } = useAuth();
   const router = useRouter();
+  const pathname = usePathname();
 
   useEffect(() => {
     if (!loading && !user) {
-      router.push('/login');
+      router.replace(`/login?next=${encodeURIComponent(pathname)}`);
     }
-  }, [user, loading, router]);
+  }, [user, loading, router, pathname]);
 
   return { user, loading };
 }
 
+// The database enforces staff access. This only keeps others off the page.
 export function useAdminGuard() {
-  const { user, loading } = useAuth();
+  const { user, loading } = useAuthGuard();
   const router = useRouter();
 
   useEffect(() => {
-    if (!loading && (!user || user.role !== 'admin')) {
-      router.push('/');
+    if (user && user.role !== 'admin') {
+      router.replace('/dashboard');
     }
-  }, [user, loading, router]);
+  }, [user, router]);
 
-  return { user, loading };
+  return { user: user?.role === 'admin' ? user : null, loading };
 }
